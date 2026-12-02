@@ -1,0 +1,72 @@
+[
+  {
+    "name": "Heritage",
+    "description": "Blue and gold embroidery with a matching headwrap and dark glasses.",
+    "file": "heritage.webp",
+    "width": 596,
+    "height": 990
+  },
+  {
+    "name": "Occupational",
+    "description": "A woman holding the lapel of a charcoal pinstripe jacket.",
+    "file": "occupational.webp",
+    "width": 827,
+    "height": 990
+  },
+  {
+    "name": "Off-duty",
+    "description": "An olive printed overshirt worn open over a white tank.",
+    "file": "off-duty.webp",
+    "width": 728,
+    "height": 990
+  },
+  {
+    "name": "Vintage",
+    "description": "A coral jacket, dark ribbon tie and wide-brimmed hat.",
+    "file": "vintage.webp",
+    "width": 692,
+    "height": 990
+  },
+  {
+    "name": "Junior",
+    "description": "A young boy in a dark blazer and black shirt.",
+    "file": "junior.webp",
+    "width": 734,
+    "height": 990
+  },
+  {
+    "name": "Sculptural",
+    "description": "A black high-neck top framed by sculptural braids and a raised arm.",
+    "file": "sculptural.webp",
+    "width": 966,
+    "height": 990
+  },
+  {
+    "name": "Understated",
+    "description": "Cream tailoring with a single red flower on the lapel.",
+    "file": "understated.webp",
+    "width": 669,
+    "height": 990
+  },
+  {
+    "name": "Layered",
+    "description": "A brown jacket, a pale scarf and dark sunglasses.",
+    "file": "layered.webp",
+    "width": 728,
+    "height": 990
+  },
+  {
+    "name": "Expressive",
+    "description": "A rust shirt, round glasses and statement earrings.",
+    "file": "expressive.webp",
+    "width": 724,
+    "height": 990
+  },
+  {
+    "name": "Atelier",
+    "description": "A black beret and dark structured coat with gold buttons.",
+    "file": "atelier.webp",
+    "width": 599,
+    "height": 990
+  }
+]
