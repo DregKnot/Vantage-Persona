@@ -156,6 +156,11 @@
 .brief p {color:#30281e;font:italic 400 clamp(20px,2vw,32px)/1.16 Georgia,serif}
 .brief .promise {font:400 15px/1.45 Arial,sans-serif;margin-top:6px;max-width:36ch}
 .brief a {border-color:#8e7145}.brief a:hover {color:#6d4f25}
+@media (width > 1000px) {
+  .stage {height:calc(clamp(355px,52svh,610px) + 50px)}
+  /* Preserve the portrait size while adding space above it. */
+  .figure {height:min(calc(85% - 42.5px),39vw)}
+}
 @media (min-width:701px) and (max-width:1000px) {
   .hero {padding-inline:12px}
   .figure {height:min(82%,49vw)}
