@@ -168,6 +168,14 @@ export default function DomeGallery({
   const movedRef = useRef(false);
   const inertiaRAF = useRef<number | null>(null);
   const lastDragEndAt = useRef(0);
+  const dragRAF = useRef<number | null>(null);
+  const tilesByColumn = useRef<HTMLElement[][]>([]);
+  const frontColumn = useRef<number | null>(null);
+
+  const setMoving = useCallback((moving: boolean) => {
+    if (moving) rootRef.current?.setAttribute('data-dome-moving', '');
+    else rootRef.current?.removeAttribute('data-dome-moving');
+  }, []);
 
   // Pre-calculate all item 3D coordinates in JS
   const items = useMemo(() => {
@@ -176,10 +184,48 @@ export default function DomeGallery({
 
   const applyTransform = useCallback((xDeg: number, yDeg: number, r: number) => {
     const el = sphereRef.current;
-    if (el) {
-      el.style.transform = `translateZ(calc(${zoomDistance}px - ${r}px)) rotateX(${xDeg}deg) rotateY(${yDeg}deg)`;
-    }
-  }, [zoomDistance]);
+    if (!el) return;
+    el.style.transform = `translateZ(${zoomDistance - r}px) rotateX(${xDeg}deg) rotateY(${yDeg}deg)`;
+
+    // Only change tile visibility at column boundaries. Keep a margin around
+    // the visible front so fast drags cannot expose an empty edge.
+    const step = 360 / segments;
+    const center = ((Math.round((180 - yDeg) / step) % segments) + segments) % segments;
+    if (center === frontColumn.current) return;
+    frontColumn.current = center;
+    const margin = Math.ceil(100 / step);
+    tilesByColumn.current.forEach((tiles, column) => {
+      const distance = Math.abs(column - center);
+      const hidden = Math.min(distance, segments - distance) > margin;
+      tiles.forEach((tile) => {
+        if (tile.hidden !== hidden) tile.hidden = hidden;
+      });
+    });
+  }, [segments, zoomDistance]);
+
+  useEffect(() => {
+    const columns: HTMLElement[][] = Array.from({ length: segments }, () => []);
+    sphereRef.current?.querySelectorAll<HTMLElement>('[data-dome-column]').forEach((tile) => {
+      columns[Number(tile.dataset.domeColumn)]?.push(tile);
+    });
+    tilesByColumn.current = columns;
+    frontColumn.current = null;
+    applyTransform(rotationRef.current.x, rotationRef.current.y, radiusRef.current);
+  }, [items, segments, applyTransform]);
+
+  const queueDragTransform = useCallback(() => {
+    if (dragRAF.current !== null) return;
+    dragRAF.current = requestAnimationFrame(() => {
+      dragRAF.current = null;
+      applyTransform(rotationRef.current.x, rotationRef.current.y, radiusRef.current);
+    });
+  }, [applyTransform]);
+
+  const cancelDragFrame = useCallback(() => {
+    if (dragRAF.current === null) return;
+    cancelAnimationFrame(dragRAF.current);
+    dragRAF.current = null;
+  }, []);
 
   // Responsive radius & tile dimensions calculation in JS
   useEffect(() => {
@@ -213,46 +259,46 @@ export default function DomeGallery({
     return () => ro.disconnect();
   }, [fit, minRadius, maxRadius, overlayBlurColor, imageBorderRadius, applyTransform]);
 
-  useEffect(() => {
-    applyTransform(rotationRef.current.x, rotationRef.current.y, radiusRef.current);
-  }, [applyTransform]);
-
   const stopInertia = useCallback(() => {
-    if (inertiaRAF.current) {
+    if (inertiaRAF.current !== null) {
       cancelAnimationFrame(inertiaRAF.current);
       inertiaRAF.current = null;
     }
-  }, []);
+    setMoving(false);
+  }, [setMoving]);
 
   const startInertia = useCallback(
     (vx: number, vy: number) => {
       const MAX_V = 1.4;
       let vX = clamp(vx, -MAX_V, MAX_V) * 85;
       let vY = clamp(vy, -MAX_V, MAX_V) * 85;
-      let frames = 0;
+      let elapsed = 0;
+      let previousTime: number | null = null;
       const d = clamp(dragDampening ?? 0.75, 0, 1);
       const frictionMul = 0.94 + 0.052 * d;
       const stopThreshold = 0.015;
       const maxFrames = Math.round(120 + 260 * d);
 
-      const step = () => {
-        vX *= frictionMul;
-        vY *= frictionMul;
-        if (Math.abs(vX) < stopThreshold && Math.abs(vY) < stopThreshold) {
-          inertiaRAF.current = null;
-          return;
-        }
-        if (++frames > maxFrames) {
-          inertiaRAF.current = null;
+      const frameMs = 1000 / 60;
+      const step = (time: number) => {
+        const delta = previousTime === null ? frameMs : Math.min(time - previousTime, 50);
+        previousTime = time;
+        elapsed += delta;
+        const frames = delta / frameMs;
+        const decay = frictionMul ** frames;
+        vX *= decay;
+        vY *= decay;
+        if ((Math.abs(vX) < stopThreshold && Math.abs(vY) < stopThreshold) || elapsed > maxFrames * frameMs) {
+          stopInertia();
           return;
         }
 
         const nextX = clamp(
-          rotationRef.current.x - vY / 190,
+          rotationRef.current.x - (vY / 190) * frames,
           -maxVerticalRotationDeg,
           maxVerticalRotationDeg
         );
-        const nextY = wrapAngleSigned(rotationRef.current.y + vX / 190);
+        const nextY = wrapAngleSigned(rotationRef.current.y + (vX / 190) * frames);
         rotationRef.current = { x: nextX, y: nextY };
         applyTransform(nextX, nextY, radiusRef.current);
 
@@ -260,9 +306,11 @@ export default function DomeGallery({
       };
 
       stopInertia();
+      cancelDragFrame();
+      setMoving(true);
       inertiaRAF.current = requestAnimationFrame(step);
     },
-    [dragDampening, maxVerticalRotationDeg, stopInertia, applyTransform]
+    [dragDampening, maxVerticalRotationDeg, stopInertia, applyTransform, cancelDragFrame, setMoving]
   );
 
   useGesture(
@@ -284,6 +332,7 @@ export default function DomeGallery({
 
         if (!movedRef.current && dx * dx + dy * dy > 16) {
           movedRef.current = true;
+          setMoving(true);
         }
 
         const nextX = clamp(
@@ -295,7 +344,7 @@ export default function DomeGallery({
 
         if (rotationRef.current.x !== nextX || rotationRef.current.y !== nextY) {
           rotationRef.current = { x: nextX, y: nextY };
-          applyTransform(nextX, nextY, radiusRef.current);
+          queueDragTransform();
         }
 
         if (last) {
@@ -311,8 +360,10 @@ export default function DomeGallery({
             vy = clamp((my / dragSensitivity) * 0.025, -1.3, 1.3);
           }
 
-          if (Math.abs(vx) > 0.005 || Math.abs(vy) > 0.005) {
+          if (movedRef.current && event.type !== 'pointercancel' && (Math.abs(vx) > 0.005 || Math.abs(vy) > 0.005)) {
             startInertia(vx, vy);
+          } else {
+            setMoving(false);
           }
 
           if (movedRef.current) {
@@ -329,8 +380,9 @@ export default function DomeGallery({
     if (draggingRef.current) return;
     if (movedRef.current) return;
     if (performance.now() - lastDragEndAt.current < 100) return;
+    stopInertia();
     setSelectedItem(it);
-  }, []);
+  }, [stopInertia]);
 
   // Modal Escape key & scroll lock
   useEffect(() => {
@@ -349,9 +401,10 @@ export default function DomeGallery({
   useEffect(() => {
     return () => {
       stopInertia();
+      cancelDragFrame();
       document.body.classList.remove('dg-scroll-lock');
     };
-  }, [stopInertia]);
+  }, [stopInertia, cancelDragFrame]);
 
   return (
     <div
@@ -370,6 +423,7 @@ export default function DomeGallery({
               <div
                 key={it.id}
                 className="dg-item"
+                data-dome-column={it.col}
                 style={{ transform: it.transform }}
                 onClick={() => onItemClick(it)}
               >

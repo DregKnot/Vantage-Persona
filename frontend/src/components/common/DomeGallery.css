@@ -78,10 +78,13 @@ main.sphere-main:active {
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.28s ease,
               border-color 0.28s ease;
-  transform: translateZ(0);
 }
 
-.dg-item:hover .dg-item-inner {
+.dg-item[hidden] {
+  display: none;
+}
+
+.sphere-root:not([data-dome-moving]) .dg-item:hover .dg-item-inner {
   transform: scale(1.06);
   border-color: rgba(255, 255, 255, 0.38);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(214, 180, 120, 0.5);
@@ -102,7 +105,7 @@ main.sphere-main:active {
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.dg-item:hover .dg-item-inner img {
+.sphere-root:not([data-dome-moving]) .dg-item:hover .dg-item-inner img {
   transform: scale(1.04);
 }
 
@@ -273,4 +276,8 @@ body.dg-scroll-lock {
   width: 100%;
   height: 100%;
   background: var(--overlay-color, #000000);
+}
+
+.sphere-root[data-dome-moving] :is(.dg-item-inner, .dg-item-inner img) {
+  transition: none;
 }
