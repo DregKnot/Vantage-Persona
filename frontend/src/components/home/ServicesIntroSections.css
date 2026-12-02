@@ -1,0 +1,31 @@
+/* Full-width service sections that cover each other in normal page scroll. */
+.services-intro-section:has(> .vp-service-sections) {
+  padding-block: 0;
+  isolation: isolate;
+}
+
+.services-intro-section:has(> .vp-service-sections)::before {
+  display: none;
+}
+
+.vp-service-sections > .vp-service-card {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  padding-inline: max(clamp(18px, 4vw, 64px), (100% - 1276px) / 2);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: radial-gradient(ellipse at top, #1c1611 0%, #0d0a08 75%);
+}
+
+.vp-service-sections > .vp-photo-card { z-index: 1; }
+.vp-service-sections > .vp-children-card { z-index: 2; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vp-service-sections > [data-cover-pin] {
+    position: sticky;
+    /* Tall sections scroll through their content before their bottom pins. */
+    top: min(0px, calc(100svh - var(--vp-panel-height, 100svh)));
+  }
+}
