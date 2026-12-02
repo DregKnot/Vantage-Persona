@@ -539,7 +539,7 @@ export default function ServicesIntroSection() {
                     <circle cx="12" cy="12" r="10" />
                     <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
                   </svg>
-                  <span>Drag to explore. Tap a photograph to view.</span>
+                  <span>Activate the dome to drag or scroll. Tap a photograph to view.</span>
                 </div>
 
                 <button

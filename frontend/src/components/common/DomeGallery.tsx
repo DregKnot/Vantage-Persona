@@ -160,6 +160,8 @@ export default function DomeGallery({
   radiusRef.current = radius;
 
   const [selectedItem, setSelectedItem] = useState<DomeItem | null>(null);
+  const [isExploring, setIsExploring] = useState(false);
+  const exploreButtonRef = useRef<HTMLButtonElement>(null);
 
   const rotationRef = useRef({ x: 0, y: 0 });
   const startRotRef = useRef({ x: 0, y: 0 });
@@ -313,10 +315,51 @@ export default function DomeGallery({
     [dragDampening, maxVerticalRotationDeg, stopInertia, applyTransform, cancelDragFrame, setMoving]
   );
 
+  const exitDome = useCallback(() => {
+    draggingRef.current = false;
+    movedRef.current = false;
+    startPosRef.current = null;
+    stopInertia();
+    setIsExploring(false);
+    exploreButtonRef.current?.focus({ preventScroll: true });
+  }, [stopInertia]);
+
+  useEffect(() => {
+    const area = mainRef.current;
+    if (!area || !isExploring || selectedItem) return;
+
+    const onWheel = (event: WheelEvent) => {
+      // Preserve browser pinch-to-zoom and scrolling outside the gallery.
+      if (event.ctrlKey || (!event.deltaX && !event.deltaY)) return;
+      if (event.cancelable) event.preventDefault();
+      event.stopPropagation();
+      if (inertiaRAF.current !== null) stopInertia();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? area.clientHeight : 1;
+      const x = clamp(event.deltaX * unit, -160, 160);
+      const y = clamp(event.deltaY * unit, -160, 160);
+      rotationRef.current = {
+        x: clamp(rotationRef.current.x - y / (dragSensitivity * 1.6), -maxVerticalRotationDeg, maxVerticalRotationDeg),
+        y: wrapAngleSigned(rotationRef.current.y + x / dragSensitivity),
+      };
+      queueDragTransform();
+    };
+
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) exitDome();
+    };
+
+    area.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('keydown', onEscape);
+    return () => {
+      area.removeEventListener('wheel', onWheel);
+      window.removeEventListener('keydown', onEscape);
+    };
+  }, [isExploring, selectedItem, dragSensitivity, maxVerticalRotationDeg, queueDragTransform, stopInertia, exitDome]);
+
   useGesture(
     {
       onDragStart: ({ event }) => {
-        if (selectedItem) return;
+        if (!isExploring || selectedItem) return;
         stopInertia();
         const evt = event as PointerEvent | MouseEvent;
         draggingRef.current = true;
@@ -410,12 +453,22 @@ export default function DomeGallery({
     <div
       ref={rootRef}
       className="sphere-root"
+      data-dome-active={isExploring ? "" : undefined}
       style={{
         ['--overlay-color' as any]: overlayBlurColor,
         ['--tile-radius' as any]: imageBorderRadius,
         ['--image-filter' as any]: grayscale ? 'grayscale(1)' : 'none'
       }}
     >
+      <button
+        ref={exploreButtonRef}
+        type="button"
+        className="dg-explore-toggle"
+        onClick={() => isExploring ? exitDome() : setIsExploring(true)}
+        hidden={Boolean(selectedItem)}
+      >
+        {isExploring ? 'Exit dome' : 'Drag to explore'}
+      </button>
       <main ref={mainRef} className="sphere-main">
         <div className="stage">
           <div ref={sphereRef} className="sphere">

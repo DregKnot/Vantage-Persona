@@ -281,3 +281,30 @@ body.dg-scroll-lock {
 .sphere-root[data-dome-moving] :is(.dg-item-inner, .dg-item-inner img) {
   transition: none;
 }
+
+/* Page swipes stay native until the visitor explicitly enters the dome. */
+.sphere-root[data-dome-active] .sphere-main {
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+.sphere-root:not([data-dome-active]) .sphere-main {
+  cursor: auto;
+}
+.dg-explore-toggle {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #d6b478;
+  border-radius: 999px;
+  color: #fbf4e6;
+  background: #0d0a08;
+  font: inherit;
+  cursor: pointer;
+}
+.dg-explore-toggle:focus-visible {
+  outline: 2px solid #fbf4e6;
+  outline-offset: 3px;
+}
