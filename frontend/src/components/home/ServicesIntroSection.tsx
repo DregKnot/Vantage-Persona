@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import ScrollStack, { ScrollStackItem } from "@/components/common/ScrollStack";
+import "./ServicesIntroSections.css";
 import Shuffle from "@/components/common/Shuffle";
 
 const DomeGallery = dynamic(() => import("@/components/common/DomeGallery"), {
@@ -190,6 +190,24 @@ export default function ServicesIntroSection() {
   }, []);
 
   useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const panels = sectionRef.current?.querySelectorAll<HTMLElement>("[data-cover-pin]");
+    if (!panels?.length) return;
+
+    const measure = (panel: HTMLElement) => {
+      panel.style.setProperty("--vp-panel-height", `${panel.getBoundingClientRect().height}px`);
+    };
+    const observer = new ResizeObserver((entries) => {
+      for (const { target } of entries) measure(target as HTMLElement);
+    });
+    panels.forEach((panel) => {
+      measure(panel);
+      observer.observe(panel);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (shouldRenderDome) return;
     const el = domeTriggerRef.current || sectionRef.current;
     if (!el) return;
@@ -220,27 +238,12 @@ export default function ServicesIntroSection() {
       id="services-intro"
       aria-label="Personal Styling, Photography, and Children's Services"
     >
-      <div className="services-intro-container">
-        {/* =========================================================================
-           SCROLL STACK: Card 1 (Personal Styling), Card 2 (Photography), Card 3 (Children)
-           ========================================================================= */}
-        <ScrollStack
-          className="services-scroll-stack"
-          useWindowScroll={true}
-          itemDistance={100}
-          itemStackDistance={28}
-          stackPosition="10%"
-          itemScale={0.035}
-          baseScale={0.93}
-          dimAmount={0.25}
-          holdDistance={260}
-          smoothScroll={false}
-        >
+      <div className="vp-service-sections">
           {/* =====================================================================
              CARD 1: PERSONAL STYLING
              Collage in 4 parts with the 1st being the biggest
              ===================================================================== */}
-          <ScrollStackItem itemClassName="vp-service-card vp-styling-card">
+          <section className="vp-service-card vp-styling-card" data-cover-pin="">
             <div className="services-styling-block">
               {/* Copy Column (Desktop Left ~38%) */}
               <div className="services-styling-copy">
@@ -376,14 +379,14 @@ export default function ServicesIntroSection() {
                 </div>
               </div>
             </div>
-          </ScrollStackItem>
+          </section>
 
           {/* =====================================================================
              CARD 2: PHOTOGRAPHY
              - Shuffle component for typography
              - Backwards L collage with rounded edges
              ===================================================================== */}
-          <ScrollStackItem itemClassName="vp-service-card vp-photo-card">
+          <section className="vp-service-card vp-photo-card" data-cover-pin="">
             <div className="services-photography-block-l">
               {/* TOP ROW: Left Copy with Shuffle / Right Upright Arm of Backwards L */}
               <div className="photo-top-row">
@@ -486,7 +489,7 @@ export default function ServicesIntroSection() {
                 ))}
               </div>
             </div>
-          </ScrollStackItem>
+          </section>
 
           {/* =====================================================================
              CARD 3: CHILDREN'S STYLING & PHOTOGRAPHY
@@ -494,7 +497,7 @@ export default function ServicesIntroSection() {
              - Writeup placed outside/above the dome canvas for perfect mobile responsiveness
              - Obsidian Black #000000 Atmosphere matching the 3D dome geometry
              ===================================================================== */}
-          <ScrollStackItem itemClassName="vp-service-card vp-children-card">
+          <section className="vp-service-card vp-children-card">
             {/* Top Writeup Header & Controls: Placed outside the dome canvas */}
             <div className="children-card-top-writeup">
               <div className="children-floating-header">
@@ -716,8 +719,7 @@ export default function ServicesIntroSection() {
                 </div>
               </div>
             )}
-          </ScrollStackItem>
-        </ScrollStack>
+          </section>
       </div>
     </section>
   );
