@@ -1,4 +1,4 @@
-/* Full-width service sections that cover each other in normal page scroll. */
+/* Sections overlap using native scrolling; no animation or scroll interception. */
 .services-intro-section:has(> .vp-service-sections) {
   padding-block: 0;
   isolation: isolate;
@@ -11,7 +11,8 @@
 .vp-service-sections > .vp-service-card {
   position: relative;
   width: 100%;
-  min-height: 100svh;
+  min-height: 100vh;
+  min-height: 100dvh;
   padding-inline: max(clamp(18px, 4vw, 64px), (100% - 1276px) / 2);
   border: 0;
   border-radius: 0;
@@ -19,13 +20,13 @@
   background: radial-gradient(ellipse at top, #1c1611 0%, #0d0a08 75%);
 }
 
+.vp-service-sections > .vp-styling-card { z-index: 0; }
 .vp-service-sections > .vp-photo-card { z-index: 1; }
 .vp-service-sections > .vp-children-card { z-index: 2; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .vp-service-sections > [data-cover-pin] {
-    position: sticky;
-    /* Tall sections scroll through their content before their bottom pins. */
-    top: min(0px, calc(100svh - var(--vp-panel-height, 100svh)));
-  }
+.vp-service-sections > [data-cover-pin] {
+  position: sticky;
+  /* Taller panels scroll through their content before their bottom pins. */
+  top: min(0px, calc(100vh - var(--vp-panel-height, 100vh)));
+  top: min(0px, calc(100dvh - var(--vp-panel-height, 100dvh)));
 }
