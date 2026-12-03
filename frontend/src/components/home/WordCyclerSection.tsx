@@ -78,6 +78,7 @@ const CATEGORIES: StyleExpressionCategory[] = [
     items: [
       {
         image: "/pictures/clothing_section/pexels-aumgraphy-40195836.webp",
+        aspectRatio: 2000 / 1499,
         label: "Ancestral Heritage",
         alt: "Majestic rooted heritage look with handwoven ceremonial detailing",
       },
@@ -124,6 +125,7 @@ const CATEGORIES: StyleExpressionCategory[] = [
       },
       {
         image: "/pictures/clothing_section/pexels-blackben-33635584.jpg",
+        aspectRatio: 3620 / 4525,
         label: "Experimental Layering",
         alt: "Experimental layering with unexpected proportions and volume",
       },
@@ -204,6 +206,7 @@ export default function WordCyclerSection() {
         {/* Integrated React Bits AccordionGallery for the active category */}
         <div className="cycler-accordion-stage">
           <AccordionGallery
+            key={activeCategory.word}
             items={activeCategory.items}
             defaultIndex={activeCategory.items.length > 2 ? 2 : 1}
             expandRatio={0.34}

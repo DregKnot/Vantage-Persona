@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useLayoutEffect, useState, useRef, useSyncExternalStore } from 'react';
+import Image from 'next/image';
 import './AccordionGallery.css';
 
 export interface AccordionGalleryItem {
@@ -8,6 +9,7 @@ export interface AccordionGalleryItem {
   label?: string;
   link?: string;
   alt?: string;
+  aspectRatio?: number;
 }
 
 export interface AccordionGalleryProps {
@@ -28,6 +30,24 @@ export interface AccordionGalleryProps {
   className?: string;
 }
 
+const mobileQuery = '(max-width: 768px)';
+function subscribeToBreakpoint(update: () => void) {
+  const media = window.matchMedia(mobileQuery);
+  media.addEventListener('change', update);
+  return () => media.removeEventListener('change', update);
+}
+const mobileSnapshot = () => window.matchMedia(mobileQuery).matches;
+const desktopSnapshot = () => false;
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const visibleCenter = () => window.visualViewport
+  ? window.visualViewport.offsetTop + window.visualViewport.height / 2
+  : window.innerHeight / 2;
+
+function panelCenter(panel: Element) {
+  const rect = panel.getBoundingClientRect();
+  return rect.top + rect.height / 2;
+}
+
 export default function AccordionGallery({
   items,
   defaultIndex = 2,
@@ -44,78 +64,134 @@ export default function AccordionGallery({
   className = ''
 }: AccordionGalleryProps) {
   const count = items.length;
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useSyncExternalStore(subscribeToBreakpoint, mobileSnapshot, desktopSnapshot);
+  const initialIndex = isMobile ? -1 : Math.min(Math.max(defaultIndex, -1), count - 1);
+  const [selection, setSelection] = useState<number | null>(null);
+  const active = selection ?? initialIndex;
+  const gallery = useRef<HTMLDivElement>(null);
+  const before = useRef<DOMRect[] | null>(null);
 
-  // Active state: -1 means all panels closed/balanced
-  const [active, setActive] = useState<number>(() => {
-    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
-      return -1; // Mobile starts with compact accordions
+  const [pending, setPending] = useState<{ index: number; startCenter: number } | null>(null);
+  const centerAfterOpen = useRef(false);
+
+  function select(index: number) {
+    if (!gallery.current) return;
+    if (isMobile && index >= 0) {
+      if (pending?.index === index) {
+        setPending(null);
+        return;
+      }
+      const panel = gallery.current.children[index];
+      setPending({ index, startCenter: panelCenter(panel) });
+      setSelection(-1);
+      return;
     }
-    return Math.min(Math.max(defaultIndex, -1), Math.max(0, count - 1));
-  });
-
-  // Smooth cross-fade on category switch (prevents unmount/flash)
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const prevItemsRef = useRef(items);
-
-  useEffect(() => {
-    if (prevItemsRef.current !== items) {
-      prevItemsRef.current = items;
-      setIsTransitioning(true);
-      const timer = setTimeout(() => setIsTransitioning(false), 220);
-      return () => clearTimeout(timer);
+    setPending(null);
+    if (active === index) return;
+    if (!reducedMotion()) {
+      before.current = Array.from(gallery.current.children, panel => panel.getBoundingClientRect());
     }
-  }, [items]);
+    setSelection(index);
+  }
 
-  // Track mobile breakpoint
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 768);
+  useLayoutEffect(() => {
+    if (!pending || !gallery.current) return;
+    if (!isMobile) {
+      const frame = requestAnimationFrame(() => setPending(null));
+      return () => cancelAnimationFrame(frame);
+    }
+    const container = gallery.current;
+    const panel = container.children[pending.index];
+    // If an earlier row just collapsed, keep the tapped thumbnail where the finger was.
+    window.scrollBy({ top: panelCenter(panel) - pending.startCenter, behavior: 'instant' });
+    const start = window.scrollY;
+    const distance = panelCenter(panel) - visibleCenter();
+    const duration = reducedMotion() || Math.abs(distance) < 2 ? 0 : 280;
+    let started: number | undefined;
+    let frame = 0;
+    function move(now: number) {
+      started ??= now;
+      const t = duration ? Math.min(1, (now - started) / duration) : 1;
+      window.scrollTo({ top: start + distance * (1 - (1 - t) ** 3), behavior: 'instant' });
+      if (t < 1) {
+        frame = requestAnimationFrame(move);
+      } else {
+        if (!reducedMotion()) {
+          before.current = Array.from(container.children, child => child.getBoundingClientRect());
+        }
+        centerAfterOpen.current = true;
+        setSelection(panelIndex);
+        setPending(null);
+      }
+    }
+    const panelIndex = pending.index;
+    const cancel = () => { cancelAnimationFrame(frame); setPending(null); };
+    frame = requestAnimationFrame(move);
+    window.addEventListener('touchmove', cancel, { passive: true });
+    window.addEventListener('wheel', cancel, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('touchmove', cancel);
+      window.removeEventListener('wheel', cancel);
     };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+  }, [pending, isMobile]);
 
-  // Sync active index when items change
-  useEffect(() => {
-    const isMob = typeof window !== 'undefined' && window.innerWidth <= 768;
-    if (isMob) {
-      setActive(-1);
-    } else {
-      setActive(prev => Math.min(Math.max(defaultIndex, -1), Math.max(0, items.length - 1)));
+  // Commit the final flex layout once. Only transforms run between the two layouts.
+  useLayoutEffect(() => {
+    if (centerAfterOpen.current && gallery.current && active >= 0) {
+      centerAfterOpen.current = false;
+      window.scrollBy({ top: panelCenter(gallery.current.children[active]) - visibleCenter(), behavior: 'instant' });
     }
-  }, [items, defaultIndex]);
+    const previous = before.current;
+    before.current = null;
+    if (!previous || !gallery.current) return;
+    const panels = Array.from(gallery.current.children) as HTMLElement[];
+    const final = panels.map(panel => panel.getBoundingClientRect());
+    const animations = panels.flatMap((panel, index) => {
+      const from = previous[index];
+      const to = final[index];
+      if (!from || !to.width || !to.height) return [];
+      const x = from.left - to.left + (from.width - to.width) / 2;
+      const y = from.top - to.top + (from.height - to.height) / 2;
+      const end = panel.style.transform || 'none';
+      const tiltTransform = end === 'none' ? '' : end;
+      return [panel.animate([
+        { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width}, ${from.height / to.height}) ${tiltTransform}` },
+        { transform: end }
+      ], { duration: 300, easing: 'cubic-bezier(.2,.7,.25,1)' })];
+    });
+    return () => {
+      animations.forEach(animation => animation.cancel());
+    };
+  }, [active, items, isMobile]);
 
-  // Click toggle handler: clicking open panel closes it (-1), clicking closed panel opens it
   const handleClick = (i: number, e: React.MouseEvent) => {
     e.preventDefault();
-    setActive(prev => (prev === i ? -1 : i));
+    select(active === i ? -1 : i);
   };
 
   const handleEnter = (i: number) => {
     if (trigger === 'hover' && !isMobile) {
-      setActive(i);
+      select(i);
     }
   };
 
   const handleKeyDown = (i: number, e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      setActive(prev => (prev === i ? -1 : i));
+      select(active === i ? -1 : i);
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();
-      setActive((i + 1) % count);
+      select((i + 1) % count);
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
       e.preventDefault();
-      setActive((i - 1 + count) % count);
-    } else if (e.key === 'Escape' && active !== -1) {
+      select((i - 1 + count) % count);
+    } else if (e.key === 'Escape' && (active !== -1 || pending)) {
       e.preventDefault();
-      setActive(-1);
+      select(-1);
     }
   };
 
-  // JS-injected flex and transform computation (runs on GPU compositor with 0 reflow lag)
   const r = Math.min(Math.max(expandRatio, 0.2), 0.9);
   const grow = count > 1 ? (r * (count - 1)) / (1 - r) : 1;
   const isNoneActive = active === -1;
@@ -141,6 +217,7 @@ export default function AccordionGallery({
 
   return (
     <div
+      ref={gallery}
       className={`accordion-gallery${isMobile ? ' accordion-gallery--mobile' : ''}${className ? ` ${className}` : ''}`}
       style={{
         ['--ag-accent' as string]: accentColor,
@@ -154,24 +231,27 @@ export default function AccordionGallery({
           ? `${height}px`
           : height,
       }}
-      role="list"
+      role="group"
       aria-label="Style Expressions Gallery"
     >
       {items.map((item, i) => {
         const isActive = active !== -1 && i === active;
         const panelStyle = getPanelStyle(i);
+        const useDetailedPhoto = isMobile && (isActive || pending?.index === i);
+        // Covering a tall frame can require a wider source than its CSS width.
+        const photoRatio = item.aspectRatio ?? 2 / 3;
+        const sizes = useDetailedPhoto
+          ? `max(92vw, clamp(${480 * photoRatio}px, ${75 * photoRatio}vh, ${640 * photoRatio}px))`
+          : '(max-width: 768px) 92vw, (max-width: 1608px) 32vw, 504px';
 
         const content = (
           <>
             <span className="ag-panel__frame">
-              <span
-                className="ag-panel__media"
-                style={{
-                  opacity: isTransitioning ? 0 : 1,
-                  transition: 'opacity 0.22s ease-in-out',
-                }}
-              >
-                <img
+              <span className="ag-panel__media">
+                <Image
+                  fill
+                  sizes={sizes}
+                  quality={useDetailedPhoto ? 85 : 75}
                   src={item.image}
                   alt={item.alt || item.label || ''}
                   loading="lazy"
@@ -217,13 +297,13 @@ export default function AccordionGallery({
           style: panelStyle,
           onClick: (e: React.MouseEvent) => handleClick(i, e),
           onMouseEnter: () => handleEnter(i),
-          onFocus: () => {
-            if (!isMobile) setActive(i);
+          onFocus: (e: React.FocusEvent<HTMLElement>) => {
+            if (trigger === 'hover' && !isMobile && e.currentTarget.matches(':focus-visible')) select(i);
           },
           onKeyDown: (e: React.KeyboardEvent) => handleKeyDown(i, e),
-          role: 'listitem' as const,
+          role: 'button' as const,
           tabIndex: 0,
-          'aria-current': isActive ? ('true' as const) : undefined,
+          'aria-expanded': isActive,
           'aria-label': item.label,
         };
 
