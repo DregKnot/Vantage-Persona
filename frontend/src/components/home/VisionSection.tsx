@@ -1,111 +1,36 @@
-"use client";
-
-import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import styles from "./VisionSection.module.css";
 
-type TabKey = "architecture" | "procurement" | "ceremonial";
+const boutique = "/pictures/clothing_section/botique/";
+const rowSizes = "(max-width: 700px) 92vw, (max-width: 1696px) 51vw, 860px";
+const tileSizes = "(max-width: 700px) 45vw, (max-width: 1696px) 32vw, 540px";
 
-interface AtelierTab {
-  id: TabKey;
-  number: string;
-  label: string;
-  sublabel: string;
-  quote: string;
-  narrative: string[];
-  pillars: string[];
-  maisons?: string[];
-  callout?: {
-    badge: string;
-    text: string;
-  };
-}
-
-const ATELIER_TABS: AtelierTab[] = [
-  {
-    id: "architecture",
-    number: "01",
-    label: "SARTORIAL ARCHITECTURE",
-    sublabel: "Bespoke Silhouette & Identity Engineering",
-    quote: "“Fashion is fleeting; sovereign presence is absolute. We sculpt proportions that command every room before a single word is spoken.”",
-    narrative: [
-      "Founded in 2024, Vantage Persona emerged from the convergence of architectural volume, classical British tailoring, and contemporary silhouette engineering. We recognized that in an era of mass-market luxury and superficial style, true distinction lies in the calculated architecture of presence.",
-      "Our master artisans do not simply alter cloth; we analyze your posture, shoulder stride, and social arena to sculpt bespoke garments with anatomical drape. Every stitch, canvas layer, and lapel angle is engineered as personal armor of quiet authority."
-    ],
-    pillars: [
-      "Anatomical Proportion & Silhouette Sculpting",
-      "Full-Canvas Bespoke Architectural Tailoring",
-      "Private One-on-One Atelier Fittings & Posture Alignment"
-    ],
-    callout: {
-      badge: "ATELIER PRINCIPLE",
-      text: "Every silhouette is tailored 01-of-01 to the individual's anatomical presence."
-    }
-  },
-  {
-    id: "procurement",
-    number: "02",
-    label: "TURNKEY MAISON SOURCING",
-    sublabel: "Direct Paris & Milan Runway Acquisition",
-    quote: "“If you desire the fit, the entire fit is yours. We procure the unobtainable from the world’s most prestigious luxury houses at a single acquisition price.”",
-    narrative: [
-      "Every bespoke look, editorial ensemble, and curated fit presented by Vantage Persona is available for private acquisition. When our clients fall in love with an ensemble, they acquire the complete fit turnkey — fully sourced, custom-tailored, and delivered directly to their wardrobe.",
-      "We operate an exclusive luxury procurement network across Paris, Milan, and London to acquire authenticated runway, seasonal, and archival pieces directly from legendary fashion houses — including Hermès, Prada, Gucci, Louis Vuitton, Saint Laurent, and Bottega Veneta."
-    ],
-    pillars: [
-      "100% Guaranteed Maison Provenance & Authentication",
-      "Complete Head-to-Toe Turnkey Fit Acquisition at a Set Price",
-      "Direct Access to Archival, Runway & Sold-Out Seasonal Editions"
-    ],
-    maisons: [
-      "HERMÈS",
-      "PRADA",
-      "GUCCI",
-      "LOUIS VUITTON",
-      "SAINT LAURENT",
-      "BOTTEGA VENETA",
-      "BALENCIAGA"
-    ],
-    callout: {
-      badge: "MAISON CONCIERGE",
-      text: "Turnkey luxury procurement: From runway sourcing to custom fitting, you own the complete ensemble."
-    }
-  },
-  {
-    id: "ceremonial",
-    number: "03",
-    label: "CEREMONIAL & ARRIVAL DIRECTION",
-    sublabel: "Monumental Milestones & Red-Carpet Stature",
-    quote: "“We do not dress you for the occasion — we make you the occasion.”",
-    narrative: [
-      "Monumental moments demand an uncompromising aesthetic statement. From high-stakes international galas and red-carpet premieres to bespoke matrimonial ceremonies, Vantage Persona directs your complete aesthetic narrative.",
-      "We orchestrate the harmonious dialogue between structural tailoring, horological calibers, sculpted fine metals, handcrafted leathercraft, and the cadence of your arrival. You do not merely attend; your presence becomes the benchmark of the evening."
-    ],
-    pillars: [
-      "Bespoke Matrimonial & Black-Tie Ceremonial Direction",
-      "Horology, Precious Metals & Fine Accessory Harmonization",
-      "Monumental Arrival Stature & Spatial Presence Choreography"
-    ],
-    callout: {
-      badge: "CEREMONIAL DISCIPLINE",
-      text: "Complete visual narrative orchestration for life’s most decisive milestones."
-    }
-  }
+const storefronts = [
+  { file: "pexels-ar-kay-768552413-38980067.webp", alt: "Hermès shopfront with amber-lit windows.", slot: styles.tall },
+  { file: "pexels-thekameragrapher-16735522.webp", alt: "Gucci storefront framed by green latticework.", slot: styles.upperMiddle },
+  { file: "pexels-quang-vuong-724225078-26288915.webp", alt: "Zara storefront on a street corner.", slot: styles.lowerMiddle },
+  { file: "pexels-willianjusten-15641859.webp", alt: "Louis Vuitton display window at night.", slot: styles.upperRight },
+  { file: "pexels-willianjusten-15925268.webp", alt: "A pedestrian passes a Chanel storefront at dusk.", slot: styles.lowerRight },
 ];
 
-export default function VisionSection() {
-  const [activeTabId, setActiveTabId] = useState<TabKey>("architecture");
-
-  const currentTab = ATELIER_TABS.find((t) => t.id === activeTabId) || ATELIER_TABS[0];
-
+function EditorialPhoto({ src, alt, sizes = rowSizes, className = "" }: {
+  src: string;
+  alt: string;
+  sizes?: string;
+  className?: string;
+}) {
   return (
-    <section className="section-4 container-fade" id="vision" aria-labelledby="vision-heading">
-      {/* Background Watermark Script */}
-      <div className="section-4-bg-text" aria-hidden="true">
-        VANTAGE PERSONA
-      </div>
+    <figure className={`${styles.photo} ${className}`}>
+      <Image src={src} alt={alt} fill sizes={sizes} loading="lazy" />
+    </figure>
+  );
+}
 
+export default function VisionSection() {
+  return (
+    <section className="section-4" id="vision" aria-labelledby="vision-heading">
       <div className="section-4-inner">
-        {/* Section Masthead */}
         <header className="section-4-header">
           <div className="section-4-badge-row">
             <span className="section-4-pill">VP / ATELIER MANIFESTO</span>
@@ -124,150 +49,62 @@ export default function VisionSection() {
           </p>
         </header>
 
-        {/* Main Content Grid: Visual Column (Left) + Editorial Content (Right) */}
-        <div className="section-4-grid">
-          {/* Left Column: Dual Editorial Visual Frames */}
-          <div className="section-4-images">
-            {/* Visual Frame 1: Classical Sartorial Architecture */}
-            <article className="vision-img-container vision-frame-classic">
-              <img
-                src="/pictures/B/W/ruslan-bardash-rgqlqcy9M9s-unsplash.webp"
-                alt="Classical Sartorial Elegance and Tailoring Architecture"
-                loading="lazy"
-                decoding="async"
-                width={800}
-                height={1000}
-              />
-              <div className="vision-img-overlay" aria-hidden="true" />
-              <div className="img-label">
-                <span className="label-prefix">/ 01</span>
-                <span className="label-text">SARTORIAL ARCHITECTURE</span>
-              </div>
-              <div className="img-tag-top">VP // BESPOKE CANVAS</div>
-            </article>
-
-            {/* Visual Frame 2: Contemporary Maison Sourcing & Styling */}
-            <article className="vision-img-container vision-frame-futuristic">
-              <img
-                src="/pictures/BlackModels/premium_photo-1770306559390-3c27d350c08e-processed(lightpdf.com).webp"
-                alt="Contemporary Luxury Maison Sourcing and Silhouette Engineering"
-                loading="lazy"
-                decoding="async"
-                width={800}
-                height={1000}
-              />
-              <div className="vision-img-overlay" aria-hidden="true" />
-              <div className="img-label">
-                <span className="label-prefix">/ 02</span>
-                <span className="label-text">MAISON PROCUREMENT</span>
-              </div>
-              <div className="img-tag-top">PARIS • MILAN RUNWAY</div>
-            </article>
+        <section className={`${styles.row} ${styles.imageLeft}`} aria-labelledby="atelier-architecture">
+          <div className={styles.copy}>
+            <span className={styles.number} aria-hidden="true">01</span>
+            <h3 id="atelier-architecture">Sartorial Architecture</h3>
+            <p>Our approach starts with proportion, posture and how you want to be seen. Each fitting gives the silhouette its shape.</p>
           </div>
+          <EditorialPhoto
+            src="/pictures/atelier/sartorial-fitting.webp"
+            alt="A tailor adjusts a basted charcoal jacket at the shoulder during a fitting."
+          />
+        </section>
 
-          {/* Right Column: Interactive Atelier Tabs & Deep Editorial Narrative */}
-          <div className="section-4-content">
-            {/* Tab Navigation Buttons */}
-            <div className="vision-tab-nav" role="tablist" aria-label="Atelier Core Pillars">
-              {ATELIER_TABS.map((tab) => {
-                const isActive = activeTabId === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    id={`tab-btn-${tab.id}`}
-                    aria-selected={isActive}
-                    aria-controls={`tab-panel-${tab.id}`}
-                    className={`vision-tab-btn ${isActive ? "active" : ""}`}
-                    onClick={() => setActiveTabId(tab.id)}
-                  >
-                    <span className="tab-btn-number">{tab.number}</span>
-                    <span className="tab-btn-label">{tab.label}</span>
-                  </button>
-                );
-              })}
+        <section aria-labelledby="atelier-sourcing">
+          <div className={`${styles.row} ${styles.imageRight}`}>
+            <div className={styles.copy}>
+              <span className={styles.number} aria-hidden="true">02</span>
+              <h3 id="atelier-sourcing">Turnkey Maison Sourcing</h3>
+              <p>From finding the pieces to arranging the fitting, we bring the complete look together.</p>
             </div>
-
-            {/* Active Tab Panel */}
-            <div
-              key={currentTab.id}
-              id={`tab-panel-${currentTab.id}`}
-              role="tabpanel"
-              aria-labelledby={`tab-btn-${currentTab.id}`}
-              className="vision-tab-panel"
-            >
-              <div className="vision-panel-meta">
-                <span className="panel-sublabel">{currentTab.sublabel}</span>
-              </div>
-
-              {/* Quote Block */}
-              <blockquote className="vision-quote-box">
-                <p className="vision-quote-text">{currentTab.quote}</p>
-              </blockquote>
-
-              {/* Editorial Narrative */}
-              <div className="vision-narrative-group">
-                {currentTab.narrative.map((paragraph, idx) => (
-                  <p key={idx} className="vision-p">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-
-              {/* Sourced Maisons Marquee Pill Row (Shows on Maison Procurement Tab) */}
-              {currentTab.maisons && (
-                <div className="vision-maisons-section">
-                  <div className="maisons-header">
-                    <span className="maisons-eyebrow">AUTHENTIC LUXURY HOUSES PROCURED</span>
-                    <span className="maisons-sub">DIRECT RUNWAY &amp; ARCHIVAL ACCESS</span>
-                  </div>
-                  <div className="maisons-pill-grid">
-                    {currentTab.maisons.map((brand) => (
-                      <span key={brand} className="maison-brand-pill">
-                        {brand}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Core Pillars Bullet Points */}
-              <div className="vision-pillars-box">
-                <h4 className="pillars-heading">THE ATELIER STANDARD:</h4>
-                <ul className="pillars-list">
-                  {currentTab.pillars.map((pillar, idx) => (
-                    <li key={idx} className="pillar-item">
-                      <span className="pillar-bullet" aria-hidden="true">✦</span>
-                      <span className="pillar-text">{pillar}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Callout Badge Box */}
-              {currentTab.callout && (
-                <div className="vision-callout-card">
-                  <span className="callout-badge">{currentTab.callout.badge}</span>
-                  <span className="callout-text">{currentTab.callout.text}</span>
-                </div>
-              )}
-
-              {/* Action Buttons */}
-              <div className="vision-action-row">
-                <Link href="#contact" className="vision-primary-btn">
-                  <span>COMMISSION AN ATELIER CONSULTATION</span>
-                  <span className="btn-arrow" aria-hidden="true">→</span>
-                </Link>
-                <Link href="#clothing-section" className="vision-secondary-btn">
-                  <span>EXPLORE SOURCING ARCHIVE</span>
-                </Link>
-              </div>
+            <EditorialPhoto
+              src={`${boutique}pexels-793260840-35188183.webp`}
+              alt="Tiffany & Co. and Louis Vuitton storefronts on a city street."
+            />
+          </div>
+          <div className={styles.storefronts}>
+            <h4 className={styles.galleryLabel}>Boutique Storefronts</h4>
+            <div className={styles.masonry}>
+              {storefronts.map(({ file, alt, slot }) => (
+                <EditorialPhoto key={file} src={`${boutique}${file}`} alt={alt} sizes={tileSizes} className={slot} />
+              ))}
             </div>
           </div>
+        </section>
+
+        <section className={`${styles.row} ${styles.imageLeft}`} aria-labelledby="atelier-arrival">
+          <div className={styles.copy}>
+            <span className={styles.number} aria-hidden="true">03</span>
+            <h3 id="atelier-arrival">Ceremonial &amp; Arrival Direction</h3>
+            <p>From the first fitting to the moment you arrive, the look is planned around the occasion.</p>
+          </div>
+          <EditorialPhoto
+            src="/pictures/atelier/ceremonial-arrival.webp"
+            alt="Two guests exchange a glance as they arrive at a formal evening event."
+          />
+        </section>
+
+        <div className="vision-action-row">
+          <Link href="#contact" className="vision-primary-btn">
+            <span>COMMISSION AN ATELIER CONSULTATION</span>
+            <span className="btn-arrow" aria-hidden="true">→</span>
+          </Link>
+          <Link href="#clothing-section" className="vision-secondary-btn">
+            <span>EXPLORE SOURCING ARCHIVE</span>
+          </Link>
         </div>
 
-        {/* Provenance Stat Counters Bar (Est. 2024) */}
         <div className="section-4-stats-bar">
           <div className="stat-card">
             <span className="stat-number">2024</span>
