@@ -53,13 +53,12 @@ const getDataNumber = (el, name, fallback) => {
 
 function buildItems(pool, seg) {
   const xCols = Array.from({ length: seg }, (_, i) => -37 + i * 2);
-  const evenYs = [-4, -2, 0, 2, 4];
-  const oddYs = [-3, -1, 1, 3, 5];
-
-  const coords = xCols.flatMap((x, c) => {
-    const ys = c % 2 === 0 ? evenYs : oddYs;
-    return ys.map(y => ({ x, y, sizeX: 2, sizeY: 2 }));
-  });
+  const rows = [-4, -2, 0, 2, 4];
+  const coords = xCols.flatMap(x => rows.map(y => ({
+    x, y, sizeX: 2, sizeY: 2,
+    // Each ring has a smaller circumference as it moves away from the equator.
+    rowWidth: Math.cos((y + 0.5) * Math.PI / seg)
+  })));
 
   const totalSlots = coords.length;
   if (pool.length === 0) {
@@ -621,6 +620,7 @@ export default function DomeGallery({
                 style={{
                   ['--offset-x']: it.x,
                   ['--offset-y']: it.y,
+                  ['--row-width']: it.rowWidth,
                   ['--item-size-x']: it.sizeX,
                   ['--item-size-y']: it.sizeY
                 }}
