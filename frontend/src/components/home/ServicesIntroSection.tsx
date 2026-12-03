@@ -542,7 +542,7 @@ export default function ServicesIntroSection() {
                     <circle cx="12" cy="12" r="10" />
                     <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
                   </svg>
-                  <span>Activate the dome to drag or scroll. Tap a photograph to view.</span>
+                  <span>{isGridMode ? "Select a photograph to view it." : "Drag to rotate. Select a photograph to bring it closer."}</span>
                 </div>
 
                 <button
@@ -585,7 +585,10 @@ export default function ServicesIntroSection() {
             </div>
 
             {/* Dedicated 3D Dome Stage: Completely unobstructed by text */}
-            <div ref={domeTriggerRef} className="children-card-dome-stage">
+            <div ref={domeTriggerRef} className="children-card-dome-stage" data-view={isGridMode ? "grid" : "dome"}>
+              {!isGridMode && (
+                <a className="children-dome-skip" href="#children-booking">Skip gallery ↓</a>
+              )}
               {!isGridMode ? (
                 <div
                   className="children-dome-full-canvas"
@@ -595,14 +598,8 @@ export default function ServicesIntroSection() {
                   {isMounted && shouldRenderDome ? (
                     <DomeGallery
                       images={CHILDREN_IMAGES}
-                      overlayBlurColor="#000000"
-                      grayscale={false}
-                      fit={0.96}
-                      segments={26}
-                      minRadius={850}
-                      maxRadius={1350}
-                      zoomDistance={330}
-                      imageBorderRadius="30px"
+                      openedImageWidth="min(400px, 86vw, 72dvh)"
+                      openedImageHeight="min(400px, 86vw, 72dvh)"
                     />
                   ) : (
                     <div className="dome-gallery-placeholder" />
@@ -636,7 +633,7 @@ export default function ServicesIntroSection() {
             </div>
 
             {/* Bottom Glass Footer with Supporting Copy & Both Actions */}
-            <div className="children-floating-footer">
+            <div id="children-booking" tabIndex={-1} className="children-floating-footer">
               <div className="children-support-col">
                 <p className="children-support-text">
                   Just want beautiful photographs of your child? You’re welcome
