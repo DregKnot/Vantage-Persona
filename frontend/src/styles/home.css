@@ -1058,6 +1058,14 @@
    - Polished Brass: #D6B478 (Subtle borders & dividers)
    - Silk Parchment: #FBF4E6 (Readable body text)
    ========================================================================= */
+/* Shared endpoints keep adjacent full-width backgrounds continuous at every breakpoint. */
+:root {
+    --vp-seam-umber: #0d0a08;
+    --vp-seam-charcoal: #191818;
+    --vp-seam-ivory: #fbf4e6;
+    --vp-seam-bronze: #988371;
+}
+
 .services-intro-section {
     position: relative;
     width: 100%;
@@ -2280,21 +2288,14 @@
 .clothing-section-2 {
     width: 100%;
     padding: 90px 0;
-    background: radial-gradient(circle at 15% 35%, rgba(38, 30, 24, 0.45) 0%, rgba(25, 24, 24, 1) 70%);
+    background:
+        linear-gradient(to bottom, #000, transparent 120px),
+        linear-gradient(to top, var(--vp-seam-charcoal), transparent 160px),
+        radial-gradient(circle at 15% 35%, #211b16, var(--vp-seam-charcoal) 70%);
     position: relative;
     overflow: hidden;
     content-visibility: auto;
     contain-intrinsic-size: 850px;
-}
-
-.clothing-section-2::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(214, 180, 120, 0.3), transparent);
 }
 
 .clothing-collection-2 {
@@ -3087,30 +3088,22 @@
 /* ========== Section 3 — Accessories & Jewelry (The Curated Vault) ========== */
 .section-3 {
     width: 100%;
-    /* Rich continuous amber/charcoal gradient transitioning toward Section 4 (#F8E3B4) */
+    /* Ease from the expression gallery through champagne into the Atelier ivory. */
     background: linear-gradient(to bottom,
-            #191818 0%,
+            var(--vp-seam-charcoal) 0%,
             #27211e 15%,
             #382f2a 32%,
             #544337 50%,
             #7e6853 68%,
             #b89f7d 85%,
-            #F8E3B4 100%);
+            #e8d1a5 94%,
+            #f7e8cc 98%,
+            var(--vp-seam-ivory) 100%);
     padding: 100px 0 130px;
     position: relative;
     overflow: hidden;
     content-visibility: auto;
     contain-intrinsic-size: 850px;
-}
-
-.section-3::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(214, 180, 120, 0.35), transparent);
 }
 
 .section-3-inner {
@@ -3634,12 +3627,12 @@
     position: relative;
     width: 100%;
     min-height: 100vh;
-    background: linear-gradient(180deg, #fbf4e6 0%, #faecd7 50%, #f4e2c5 100%);
+    background: linear-gradient(to bottom,
+            var(--vp-seam-ivory), #faecd7 50%, #f4e2c5 calc(100% - 80px),
+            var(--vp-seam-bronze));
     padding: 130px 0 110px;
     overflow: hidden;
     color: #14110f;
-    border-top: 1px solid rgba(166, 138, 100, 0.25);
-    border-bottom: 1px solid rgba(166, 138, 100, 0.25);
     content-visibility: auto;
     contain-intrinsic-size: 900px;
 }
@@ -4318,11 +4311,12 @@
 .board-section {
     width: 100%;
     padding: 120px 0 110px;
-    background: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(38, 28, 20, 0.45) 0%, #000000 85%);
+    background:
+        linear-gradient(to bottom, var(--vp-seam-bronze), transparent 112px),
+        radial-gradient(ellipse 90% 60% at 50% 0%, #211a15, #000 85%);
     position: relative;
     overflow: hidden;
     color: #fff;
-    border-top: 1px solid rgba(214, 180, 120, 0.18);
     content-visibility: auto;
     contain-intrinsic-size: 750px;
 }

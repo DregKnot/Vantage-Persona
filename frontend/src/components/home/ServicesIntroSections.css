@@ -17,11 +17,14 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  background: radial-gradient(ellipse at top, #1c1611 0%, #0d0a08 75%);
+  background:
+    linear-gradient(to bottom, var(--vp-seam-umber), transparent 110px),
+    linear-gradient(to top, var(--service-end, var(--vp-seam-umber)), transparent 110px),
+    radial-gradient(ellipse at top, #1c1611, var(--vp-seam-umber) 75%);
 }
 
 .vp-service-sections > .vp-styling-card { z-index: 0; }
-.vp-service-sections > .vp-photo-card { z-index: 1; }
+.vp-service-sections > .vp-photo-card { z-index: 1; --service-end: #000; }
 .vp-service-sections > .vp-children-card { z-index: 2; }
 
 .vp-service-sections > [data-cover-pin] {
