@@ -51,7 +51,12 @@
 .runway {
   width: min(88%, 68rem);
   margin-inline: auto;
-  padding-bottom: calc(var(--edit-count) * clamp(175px, 49svh, 410px));
+}
+
+.runway::after {
+  content: "";
+  display: block;
+  height: calc(var(--edit-count) * clamp(175px, 49svh, 410px));
 }
 
 .stage {
