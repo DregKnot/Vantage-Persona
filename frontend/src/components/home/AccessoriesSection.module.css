@@ -2,6 +2,7 @@
   color: #fbf4e6;
   background: linear-gradient(to bottom, var(--vp-seam-charcoal, #201c19), #221a15 7%, #241b16 90%, var(--vp-seam-ivory, #fbf4e6));
   overflow: clip;
+  overflow-anchor: none;
   padding-block: clamp(80px, 11svh, 144px) clamp(110px, 17svh, 190px);
   --pin-top: 154px;
   scroll-margin-top: var(--pin-top);
@@ -145,10 +146,10 @@
   }
   .frame {
     justify-self: center;
-    max-width: min(100%, clamp(136px, calc(100svh - 303px), 430px));
+    max-width: min(100%, clamp(136px, calc(100svh - 330px), 430px));
   }
   .index, .footer { font-size: 0.61rem; padding-block: 0.57rem; }
-  .caption { padding-block: 0.65rem; min-height: 93px; }
+  .caption { padding-block: 0.65rem; min-height: 124px; }
   .caption h3 { font-size: clamp(1.42rem, 6vw, 2.4rem); text-wrap: initial; }
   .description { font-size: 0.83rem; line-height: 1.35; }
 }
