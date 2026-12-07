@@ -47,6 +47,18 @@ export default function LookBookPage() {
               </button>
             );
           })}
+          <Link
+            href="/lookbook/timepieces"
+            className="category-btn"
+            prefetch={false}
+            style={{
+              // @ts-expect-error custom CSS variable
+              "--bg-url": "url('/pictures/Jewelries/Watches/nikola-gladovic-IdbFOMaGZAU-unsplash.webp')",
+              textDecoration: "none",
+            }}
+          >
+            <span className="btn-text">Timepieces</span>
+          </Link>
         </div>
       </section>
 

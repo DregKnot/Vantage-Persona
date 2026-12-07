@@ -177,3 +177,104 @@
   .stillGallery h3 { margin: 0.5rem 0 0.25rem; }
   .stillGallery p { margin: 0; color: #e4d7c5; }
 }
+
+/* The same editorial frame opens a closer study in the Lookbook. */
+.lookbook {
+  padding-top: max(calc(var(--pin-top) + 48px), 24svh);
+  background: linear-gradient(to bottom, #191818, #241b16 12%, #241b16 92%, #191818);
+}
+
+.collectionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.72rem 1rem;
+  margin-top: 1.45rem;
+  border: 1px solid rgb(222 192 139 / 46%);
+  color: #fbf4e6;
+  text-decoration: none;
+  text-transform: uppercase;
+  font: 700 0.72rem/1.35 var(--font-jura, system-ui), sans-serif;
+  letter-spacing: 0.13em;
+}
+
+.collectionLink:hover {
+  border-color: #dec08b;
+  color: #dec08b;
+}
+
+.lookbook .frame { position: relative; }
+
+.inspectFrame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  justify-content: end;
+  padding: 0.68rem;
+  border: 0;
+  background: transparent;
+  color: #fbf4e6;
+  cursor: zoom-in;
+}
+
+.inspectFrame > span {
+  padding: 0.46rem 0.6rem;
+  background: #1a130f;
+  font: 700 0.68rem/1.35 var(--font-jura, system-ui), sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.inspectFrame:focus-visible { outline: 2px solid #dec08b; outline-offset: -4px; }
+
+.inspectStill {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #1a130f;
+  cursor: zoom-in;
+}
+
+.photoDialog {
+  width: min(92vw, 880px);
+  max-height: 92dvh;
+  box-sizing: border-box;
+  padding: 0.8rem;
+  border: 1px solid rgb(222 192 139 / 40%);
+  background: #191818;
+  color: #fbf4e6;
+}
+
+.photoDialog::backdrop { background: rgb(13 10 8 / 90%); }
+
+.photoDialog figure { margin: 0; }
+.photoDialog img {
+  display: block;
+  width: 100%;
+  max-height: 71dvh;
+  object-fit: contain;
+}
+
+.photoDialog figcaption {
+  padding-top: 0.6rem;
+  font: 700 0.8rem/1.4 var(--font-jura, system-ui), sans-serif;
+  text-align: center;
+}
+
+.closePhoto {
+  display: block;
+  margin: 0 0 0.65rem auto;
+  padding: 0.52rem 0.8rem;
+  border: 1px solid #dec08b;
+  background: #191818;
+  color: #fbf4e6;
+  font: inherit;
+  cursor: pointer;
+}
+
+.closePhoto:focus-visible, .collectionLink:focus-visible, .inspectStill:focus-visible {
+  outline: 2px solid #dec08b;
+  outline-offset: 3px;
+}
