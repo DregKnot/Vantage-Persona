@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
+import { boardPortraits } from "./boardPortraits";
 
 interface BoardMember {
   id: string;
@@ -204,18 +206,22 @@ export default function BoardSection() {
           }}
         >
           {marqueeItems.map((member, idx) => (
-            <article key={`${member.id}-${idx}`} className="board-card">
+            <article key={`${member.id}-${idx}`} className="board-card" data-member={member.id}>
               {/* Dossier Header Tag */}
               <div className="board-card-dossier">
                 <span className="dossier-id">{`VP / ATELIER № ${member.orderNumber}`}</span>
                 <span className="dossier-star">✦</span>
               </div>
 
-              {/* Portrait Container with Grayscale Transition */}
+              {/* Portrait displayed with its natural color and a consistent crop */}
               <div className="board-portrait-wrapper">
-                <img
-                  src={member.img}
+                <Image
+                  src={boardPortraits[member.id]?.src ?? member.img}
                   alt={`${member.name} - ${member.role}`}
+                  fill
+                  quality={85}
+                  sizes="(max-width: 768px) 266px, 338px"
+                  style={{ objectPosition: boardPortraits[member.id]?.position ?? "50% 35%" }}
                   loading="lazy"
                 />
                 <div className="board-portrait-overlay" aria-hidden="true" />
