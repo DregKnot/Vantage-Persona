@@ -1,0 +1,173 @@
+.section {
+  color: #fbf4e6;
+  background: linear-gradient(to bottom, var(--vp-seam-charcoal, #201c19), #221a15 7%, #241b16 90%, var(--vp-seam-ivory, #fbf4e6));
+  overflow: clip;
+  padding-block: clamp(80px, 11svh, 144px) clamp(110px, 17svh, 190px);
+  --pin-top: 154px;
+  scroll-margin-top: var(--pin-top);
+}
+
+.header {
+  width: min(90%, 52rem);
+  margin: 0 auto clamp(42px, 8svh, 92px);
+  text-align: center;
+}
+
+.kicker,
+.index,
+.footer {
+  font: 700 0.67rem/1.5 var(--font-jura), system-ui, sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #dec08b;
+}
+
+.kicker span {
+  margin-inline: 0.45em;
+  opacity: 0.7;
+}
+
+.header h2,
+.caption h3 {
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-weight: 400;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.header h2 {
+  font-size: clamp(2.7rem, 6.6vw, 6.5rem);
+  margin: 0.16em 0 0.28em;
+}
+
+.intro,
+.description {
+  color: #e4d7c5;
+  line-height: 1.6;
+}
+
+.intro { margin: 0; }
+
+.runway {
+  width: min(88%, 68rem);
+  margin-inline: auto;
+  padding-bottom: calc(var(--edit-count) * clamp(175px, 49svh, 410px));
+}
+
+.stage {
+  position: sticky;
+  top: var(--pin-top);
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(2.4rem, 6.5vw, 6.5rem);
+  align-items: center;
+}
+
+.frame {
+  width: 100%;
+  max-width: clamp(210px, calc(100svh - 190px), 510px);
+  justify-self: end;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #1a130f;
+  outline: 1px solid rgb(222 192 139 / 32%);
+}
+
+.track {
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+.slide {
+  flex: 0 0 100%;
+  margin: 0;
+}
+
+.slide img,
+.stillGallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.editorial {
+  min-width: 0;
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.index,
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.8rem;
+}
+
+.index { border-bottom: 1px solid rgb(222 192 139 / 35%); }
+.footer { border-top: 1px solid rgb(222 192 139 / 35%); }
+.index span:last-child { font-variant-numeric: tabular-nums; }
+.footer a {
+  color: #e4d7c5;
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+.footer a:focus-visible { outline-offset: 4px; }
+.caption { align-self: center; padding-block: 1.2rem; }
+
+.caption h3 {
+  font-size: clamp(2rem, 4vw, 4.15rem);
+  margin-block: 0.16em 0.25em;
+}
+
+.description,
+.caption .kicker { margin: 0; }
+
+.end { scroll-margin-top: var(--pin-top); }
+.end:focus { outline: none; }
+.stillGallery { display: none; }
+
+@media (max-width: 760px) {
+  .section { --pin-top: 105px; }
+  .runway { width: min(89%, 27rem); }
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.95rem;
+  }
+  .frame {
+    justify-self: center;
+    max-width: min(100%, clamp(136px, calc(100svh - 303px), 430px));
+  }
+  .index, .footer { font-size: 0.61rem; padding-block: 0.57rem; }
+  .caption { padding-block: 0.65rem; min-height: 93px; }
+  .caption h3 { font-size: clamp(1.42rem, 6vw, 2.4rem); text-wrap: initial; }
+  .description { font-size: 0.83rem; line-height: 1.35; }
+}
+
+@media (max-height: 520px) and (min-width: 581px) {
+  .section { --pin-top: 114px; }
+  .runway { width: min(88%, 58rem); }
+  .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
+  .frame { max-width: clamp(115px, calc(100svh - 140px), 330px); }
+  .caption h3 { font-size: 1.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce), (max-height: 440px) and (max-width: 580px), (max-height: 300px) {
+  .runway { display: none; }
+  .stillGallery {
+    display: grid;
+    width: min(88%, 63rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 2rem;
+    margin-inline: auto;
+    padding: 0;
+    list-style: none;
+  }
+  .stillGallery img { height: auto; aspect-ratio: 1; }
+  .stillGallery h3 { margin: 0.5rem 0 0.25rem; }
+  .stillGallery p { margin: 0; color: #e4d7c5; }
+}
