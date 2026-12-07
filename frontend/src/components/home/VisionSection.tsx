@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./VisionSection.module.css";
+import AtelierExperience from "./AtelierExperience";
 
 const boutique = "/pictures/clothing_section/botique/";
 const rowSizes = "(max-width: 700px) 92vw, (max-width: 1696px) 51vw, 860px";
@@ -49,16 +50,13 @@ export default function VisionSection() {
           </p>
         </header>
 
-        <section className={`${styles.row} ${styles.imageLeft}`} aria-labelledby="atelier-architecture">
+        <section className={styles.atelierArchitecture} aria-labelledby="atelier-architecture">
           <div className={styles.copy}>
             <span className={styles.number} aria-hidden="true">01</span>
             <h3 id="atelier-architecture">Sartorial Architecture</h3>
             <p>Our approach starts with proportion, posture and how you want to be seen. Each fitting gives the silhouette its shape.</p>
           </div>
-          <EditorialPhoto
-            src="/pictures/atelier/sartorial-fitting.webp"
-            alt="A tailor adjusts a basted charcoal jacket at the shoulder during a fitting."
-          />
+          <AtelierExperience />
         </section>
 
         <section aria-labelledby="atelier-sourcing">

@@ -1,0 +1,14 @@
+{
+  "name": "vantage-atelier-experience",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --outfile=../../frontend/public/atelier-20261207/experience.js"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
