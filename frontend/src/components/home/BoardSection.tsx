@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { boardPortraits } from "./boardPortraits";
 
@@ -16,6 +16,42 @@ interface BoardMember {
 
 export default function BoardSection() {
   const [activeDept, setActiveDept] = useState<string>("all");
+  const [paused, setPaused] = useState(false);
+  const [near, setNear] = useState(false);
+  const [onScreen, setOnScreen] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState(0);
+  const [admitted, setAdmitted] = useState<ReadonlySet<string>>(() => new Set());
+  const viewport = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = viewport.current;
+    if (!root) return;
+
+    const lazy = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: "320px 0px" });
+    const visible = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { threshold: 0.01 });
+    lazy.observe(root);
+    visible.observe(root);
+
+    const size = new ResizeObserver(([entry]) => setViewportWidth(entry.contentRect.width));
+    size.observe(root);
+
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setReduceMotion(media.matches);
+    const syncPage = () => setPageVisible(!document.hidden);
+    media.addEventListener("change", syncMotion);
+    document.addEventListener("visibilitychange", syncPage);
+    syncMotion();
+    syncPage();
+    return () => {
+      lazy.disconnect();
+      visible.disconnect();
+      size.disconnect();
+      media.removeEventListener("change", syncMotion);
+      document.removeEventListener("visibilitychange", syncPage);
+    };
+  }, []);
 
   const members: BoardMember[] = [
     // 1. Creative Direction & Executive Leadership
@@ -157,9 +193,31 @@ export default function BoardSection() {
       ? members
       : members.filter((m) => m.department === activeDept);
 
-  // Multiply items to guarantee infinite seamless marquee loop
-  const loopMultiplier = filteredMembers.length < 5 ? 4 : 2;
-  const marqueeItems = Array(loopMultiplier).fill(filteredMembers).flat();
+  // If the chosen discipline fits on screen, show it once instead of repeating faces.
+  const pitch = viewportWidth <= 768 ? 324 : 412;
+  const overflow = viewportWidth > 0 && filteredMembers.length * pitch - (pitch === 324 ? 24 : 32) > viewportWidth;
+  const canLoop = overflow && !reduceMotion;
+  const running = canLoop && onScreen && pageVisible && !paused;
+  const marqueeItems = canLoop ? [...filteredMembers, ...filteredMembers] : filteredMembers;
+  const duration = Math.max(14, (filteredMembers.length * pitch) / 44);
+
+  useEffect(() => {
+    const root = viewport.current;
+    if (!root || !near) return;
+
+    // Only mount an image when its card is in or within roughly one card of the rail.
+    // Remounted copies reuse the same decoded/network asset.
+    const warm = new IntersectionObserver((entries) => {
+      const ids = entries.flatMap(({ target, isIntersecting }) => {
+        const id = (target as HTMLElement).dataset.member;
+        return isIntersecting && id ? [id] : [];
+      });
+      if (!ids.length) return;
+      setAdmitted((old) => ids.every((id) => old.has(id)) ? old : new Set([...old, ...ids]));
+    }, { root, rootMargin: "0px 320px" });
+    root.querySelectorAll<HTMLElement>("[data-member]").forEach((card) => warm.observe(card));
+    return () => warm.disconnect();
+  }, [near, activeDept, canLoop]);
 
   return (
     <section className="board-section container-fade" id="board-section" aria-labelledby="board-heading">
@@ -196,17 +254,26 @@ export default function BoardSection() {
             );
           })}
         </div>
+        {canLoop && (
+          <button className="board-motion-toggle" type="button" aria-controls="board-portraits" onClick={() => setPaused((p) => !p)}>
+            {paused ? "Resume slideshow" : "Pause slideshow"}
+          </button>
+        )}
       </div>
 
-      <div className="board-marquee-wrapper" title="Hover to inspect artisan dossier">
-        <div
-          className="board-track"
-          style={{
-            animationDuration: `${Math.max(32, marqueeItems.length * 3.2)}s`,
-          }}
-        >
+      <div className="board-marquee-wrapper"
+        id="board-portraits"
+        ref={viewport}
+        role="region"
+        aria-label="Trustee portraits"
+        data-loop={canLoop}
+        data-running={running}
+        data-manual={reduceMotion && overflow}
+        tabIndex={reduceMotion && overflow ? 0 : undefined}
+      >
+        <div key={activeDept} className="board-track" style={{ animationDuration: `${duration}s` }}>
           {marqueeItems.map((member, idx) => (
-            <article key={`${member.id}-${idx}`} className="board-card" data-member={member.id}>
+            <article key={`${member.id}-${idx}`} className="board-card" data-member={member.id} aria-hidden={idx >= filteredMembers.length || undefined}>
               {/* Dossier Header Tag */}
               <div className="board-card-dossier">
                 <span className="dossier-id">{`VP / ATELIER № ${member.orderNumber}`}</span>
@@ -215,15 +282,16 @@ export default function BoardSection() {
 
               {/* Portrait displayed with its natural color and a consistent crop */}
               <div className="board-portrait-wrapper">
-                <Image
+                {admitted.has(member.id) && <Image
                   src={boardPortraits[member.id]?.src ?? member.img}
                   alt={`${member.name} - ${member.role}`}
                   fill
                   quality={85}
                   sizes="(max-width: 768px) 266px, 338px"
                   style={{ objectPosition: boardPortraits[member.id]?.position ?? "50% 35%" }}
-                  loading="lazy"
-                />
+                  loading="eager"
+                  decoding="async"
+                />}
                 <div className="board-portrait-overlay" aria-hidden="true" />
                 <span className="board-card-dept-tag">{member.departmentLabel}</span>
               </div>
