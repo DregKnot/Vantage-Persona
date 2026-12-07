@@ -28,7 +28,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
   background: var(--overlay-blur-color, #120f17);
@@ -97,7 +97,7 @@
   transition: transform 300ms;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
+  touch-action: pan-y pinch-zoom;
   pointer-events: auto;
   -webkit-transform: translateZ(0);
   transform: translateZ(0);
@@ -174,11 +174,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: var(--image-filter, none);
+  filter: none;
 }
 
 .sphere-root .enlarge-closing img {
-  filter: var(--image-filter, none);
+  filter: none;
 }
 
 .edge-fade {
@@ -204,4 +204,25 @@
   outline: 2px solid white;
   outline-offset: 2px;
 }
-body.dg-scroll-lock { overflow: hidden; }
+.sphere-root[data-dome-active='false'] .item__image {
+  pointer-events: none;
+}
+
+.dome-close-photo {
+  display: none;
+  position: absolute;
+  z-index: 35;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid #d6b478;
+  border-radius: 2rem;
+  background: #211c18;
+  color: #fbf4e6;
+  cursor: pointer;
+}
+
+.sphere-root[data-enlarging='true'] .dome-close-photo {
+  display: block;
+  pointer-events: auto;
+}

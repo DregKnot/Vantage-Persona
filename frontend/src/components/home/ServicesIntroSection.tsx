@@ -176,6 +176,7 @@ const CHILDREN_IMAGES = RAW_CHILDREN_IMAGES.map((img) => ({
 
 export default function ServicesIntroSection() {
   const [isGridMode, setIsGridMode] = useState(false);
+  const [isDomeActive, setIsDomeActive] = useState(false);
   const [selectedGridImg, setSelectedGridImg] = useState<string | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const domeTriggerRef = useRef<HTMLDivElement>(null);
@@ -527,7 +528,14 @@ export default function ServicesIntroSection() {
 
               {/* Gallery Controls Bar */}
               <div className="children-floating-controls">
-                <div className="gallery-instruction-pill">
+                {!isGridMode ? (
+                <button
+                  type="button"
+                  className="view-grid-toggle-btn"
+                  aria-pressed={isDomeActive}
+                  aria-describedby="children-dome-instructions"
+                  onClick={() => setIsDomeActive(value => !value)}
+                >
                   <svg
                     width="16"
                     height="16"
@@ -542,13 +550,24 @@ export default function ServicesIntroSection() {
                     <circle cx="12" cy="12" r="10" />
                     <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
                   </svg>
-                  <span>{isGridMode ? "Select a photograph to view it." : "Drag to rotate. Select a photograph to bring it closer."}</span>
-                </div>
+                  <span>{isDomeActive ? "Exit dome" : "Explore dome"}</span>
+                </button>
+                ) : (
+                  <span className="gallery-instruction-pill">Select a photograph to view it.</span>
+                )}
+                {!isGridMode && (
+                  <span id="children-dome-instructions" className="gallery-instruction-pill">
+                    Drag side to side. Tap a photo to see it in colour.
+                  </span>
+                )}
 
                 <button
                   type="button"
                   className="view-grid-toggle-btn"
-                  onClick={() => setIsGridMode(!isGridMode)}
+                  onClick={() => {
+                    setIsDomeActive(false);
+                    setIsGridMode(!isGridMode);
+                  }}
                   aria-pressed={isGridMode}
                 >
                   <svg
@@ -587,7 +606,7 @@ export default function ServicesIntroSection() {
             {/* Dedicated 3D Dome Stage: Completely unobstructed by text */}
             <div ref={domeTriggerRef} className="children-card-dome-stage" data-view={isGridMode ? "grid" : "dome"}>
               {!isGridMode && (
-                <a className="children-dome-skip" href="#children-booking">Skip gallery ↓</a>
+                <a className="children-dome-skip" href="#children-booking" onClick={() => setIsDomeActive(false)}>Skip gallery ↓</a>
               )}
               {!isGridMode ? (
                 <div
@@ -598,6 +617,8 @@ export default function ServicesIntroSection() {
                   {isMounted && shouldRenderDome ? (
                     <DomeGallery
                       images={CHILDREN_IMAGES}
+                      active={isDomeActive}
+                      onExit={() => setIsDomeActive(false)}
                       openedImageWidth="min(400px, 86vw, 72dvh)"
                       openedImageHeight="min(400px, 86vw, 72dvh)"
                     />

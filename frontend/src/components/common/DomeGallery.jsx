@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useCallback } from 'react';
-import { useGesture } from '@use-gesture/react';
 import './DomeGallery.css';
 
 const DEFAULT_IMAGES = [
@@ -33,7 +32,6 @@ const DEFAULT_IMAGES = [
 ];
 
 const DEFAULTS = {
-  maxVerticalRotationDeg: 5,
   dragSensitivity: 20,
   enlargeTransitionMs: 300,
   segments: 35
@@ -115,7 +113,6 @@ export default function DomeGallery({
   maxRadius = Infinity,
   padFactor = 0.25,
   overlayBlurColor = '#120F17',
-  maxVerticalRotationDeg = DEFAULTS.maxVerticalRotationDeg,
   dragSensitivity = DEFAULTS.dragSensitivity,
   enlargeTransitionMs = DEFAULTS.enlargeTransitionMs,
   segments = DEFAULTS.segments,
@@ -124,7 +121,9 @@ export default function DomeGallery({
   openedImageHeight = '400px',
   imageBorderRadius = '30px',
   openedImageBorderRadius = '30px',
-  grayscale = true
+  grayscale = true,
+  active = true,
+  onExit
 }) {
   const rootRef = useRef(null);
   const mainRef = useRef(null);
@@ -136,36 +135,22 @@ export default function DomeGallery({
   const originalTilePositionRef = useRef(null);
 
   const rotationRef = useRef({ x: 0, y: 0 });
-  const startRotRef = useRef({ x: 0, y: 0 });
-  const startPosRef = useRef(null);
-  const draggingRef = useRef(false);
-  const movedRef = useRef(false);
+  const pointerRef = useRef(null);
+  const drawRAF = useRef(null);
+  const closingRef = useRef(false);
+  const closeButtonRef = useRef(null);
   const inertiaRAF = useRef(null);
   const openingRef = useRef(false);
-  const openStartedAtRef = useRef(0);
   const lastDragEndAt = useRef(0);
-
-  const scrollLockedRef = useRef(false);
-  const lockScroll = useCallback(() => {
-    if (scrollLockedRef.current) return;
-    scrollLockedRef.current = true;
-    document.body.classList.add('dg-scroll-lock');
-  }, []);
-  const unlockScroll = useCallback(() => {
-    if (!scrollLockedRef.current) return;
-    if (rootRef.current?.getAttribute('data-enlarging') === 'true') return;
-    scrollLockedRef.current = false;
-    document.body.classList.remove('dg-scroll-lock');
-  }, []);
 
   const items = useMemo(() => buildItems(images, segments), [images, segments]);
 
-  const applyTransform = (xDeg, yDeg) => {
+  const applyTransform = useCallback((xDeg, yDeg) => {
     const el = sphereRef.current;
     if (el) {
       el.style.transform = `translateZ(calc(var(--radius) * -1)) rotateX(${xDeg}deg) rotateY(${yDeg}deg)`;
     }
-  };
+  }, []);
 
   const lockedRadiusRef = useRef(null);
 
@@ -250,12 +235,13 @@ export default function DomeGallery({
     imageBorderRadius,
     openedImageBorderRadius,
     openedImageWidth,
-    openedImageHeight
+    openedImageHeight,
+    applyTransform
   ]);
 
   useEffect(() => {
     applyTransform(rotationRef.current.x, rotationRef.current.y);
-  }, []);
+  }, [applyTransform]);
 
   const stopInertia = useCallback(() => {
     if (inertiaRAF.current) {
@@ -264,99 +250,93 @@ export default function DomeGallery({
     }
   }, []);
 
-  const startInertia = useCallback(
-    (vx, vy) => {
-      const MAX_V = 1.4;
-      let vX = clamp(vx, -MAX_V, MAX_V) * 80;
-      let vY = clamp(vy, -MAX_V, MAX_V) * 80;
-      let frames = 0;
-      const d = clamp(dragDampening ?? 0.6, 0, 1);
-      const frictionMul = 0.94 + 0.055 * d;
-      const stopThreshold = 0.015 - 0.01 * d;
-      const maxFrames = Math.round(90 + 270 * d);
-      const step = () => {
-        vX *= frictionMul;
-        vY *= frictionMul;
-        if (Math.abs(vX) < stopThreshold && Math.abs(vY) < stopThreshold) {
-          inertiaRAF.current = null;
-          return;
-        }
-        if (++frames > maxFrames) {
-          inertiaRAF.current = null;
-          return;
-        }
-        const nextX = clamp(rotationRef.current.x - vY / 200, -maxVerticalRotationDeg, maxVerticalRotationDeg);
-        const nextY = wrapAngleSigned(rotationRef.current.y + vX / 200);
-        rotationRef.current = { x: nextX, y: nextY };
-        applyTransform(nextX, nextY);
-        inertiaRAF.current = requestAnimationFrame(step);
-      };
-      stopInertia();
-      inertiaRAF.current = requestAnimationFrame(step);
-    },
-    [dragDampening, maxVerticalRotationDeg, stopInertia]
-  );
+  const drawRotation = useCallback(() => {
+    if (drawRAF.current !== null) return;
+    drawRAF.current = requestAnimationFrame(() => {
+      drawRAF.current = null;
+      applyTransform(0, rotationRef.current.y);
+    });
+  }, [applyTransform]);
 
-  useGesture(
-    {
-      onDragStart: ({ event }) => {
-        if (focusedElRef.current) return;
-        stopInertia();
-        const evt = event;
-        draggingRef.current = true;
-        movedRef.current = false;
-        startRotRef.current = { ...rotationRef.current };
-        startPosRef.current = { x: evt.clientX, y: evt.clientY };
-      },
-      onDrag: ({ event, last, velocity = [0, 0], direction = [0, 0], movement }) => {
-        if (focusedElRef.current || !draggingRef.current || !startPosRef.current) return;
-        const evt = event;
-        const dxTotal = evt.clientX - startPosRef.current.x;
-        const dyTotal = evt.clientY - startPosRef.current.y;
-        if (!movedRef.current) {
-          const dist2 = dxTotal * dxTotal + dyTotal * dyTotal;
-          if (dist2 > 16) movedRef.current = true;
-        }
-        const nextX = clamp(
-          startRotRef.current.x - dyTotal / dragSensitivity,
-          -maxVerticalRotationDeg,
-          maxVerticalRotationDeg
-        );
-        const nextY = wrapAngleSigned(startRotRef.current.y + dxTotal / dragSensitivity);
-        if (rotationRef.current.x !== nextX || rotationRef.current.y !== nextY) {
-          rotationRef.current = { x: nextX, y: nextY };
-          applyTransform(nextX, nextY);
-        }
-        if (last) {
-          draggingRef.current = false;
-          let [vMagX, vMagY] = velocity;
-          const [dirX, dirY] = direction;
-          let vx = vMagX * dirX;
-          let vy = vMagY * dirY;
-          if (Math.abs(vx) < 0.001 && Math.abs(vy) < 0.001 && Array.isArray(movement)) {
-            const [mx, my] = movement;
-            vx = clamp((mx / dragSensitivity) * 0.02, -1.2, 1.2);
-            vy = clamp((my / dragSensitivity) * 0.02, -1.2, 1.2);
-          }
-          if (Math.abs(vx) > 0.005 || Math.abs(vy) > 0.005) startInertia(vx, vy);
-          if (movedRef.current) lastDragEndAt.current = performance.now();
-          movedRef.current = false;
-        }
+  const startInertia = (vx) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let speed = clamp(vx, -1.4, 1.4) * 0.4;
+    let elapsed = 0;
+    let previous = performance.now();
+    const decay = 0.94 + 0.055 * clamp(dragDampening ?? 0.6, 0, 1);
+    const step = (time) => {
+      const dt = Math.min(time - previous, 40);
+      previous = time;
+      elapsed += dt;
+      speed *= decay ** (dt / 16.67);
+      if (Math.abs(speed) < 0.008 || elapsed > 1400) {
+        inertiaRAF.current = null;
+        return;
       }
-    },
-    { target: mainRef, eventOptions: { passive: true } }
-  );
+      rotationRef.current.y = wrapAngleSigned(rotationRef.current.y + speed * dt / 16.67);
+      applyTransform(0, rotationRef.current.y);
+      inertiaRAF.current = requestAnimationFrame(step);
+    };
+    stopInertia();
+    inertiaRAF.current = requestAnimationFrame(step);
+  };
+
+  const onPointerDown = (e) => {
+    if (!active || focusedElRef.current || !e.isPrimary || e.button !== 0) return;
+    stopInertia();
+    pointerRef.current = {
+      id: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX,
+      start: rotationRef.current.y, time: e.timeStamp, velocity: 0, axis: null
+    };
+  };
+
+  const onPointerMove = (e) => {
+    const pointer = pointerRef.current;
+    if (!active || !pointer || pointer.id !== e.pointerId) return;
+    const dx = e.clientX - pointer.x;
+    const dy = e.clientY - pointer.y;
+    if (!pointer.axis) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+      pointer.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (pointer.axis === 'x') e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    if (pointer.axis !== 'x') return;
+    pointer.velocity = (e.clientX - pointer.lastX) / Math.max(1, e.timeStamp - pointer.time);
+    pointer.lastX = e.clientX;
+    pointer.time = e.timeStamp;
+    rotationRef.current.y = wrapAngleSigned(pointer.start + dx / dragSensitivity);
+    drawRotation();
+  };
+
+  const endPointer = (e) => {
+    const pointer = pointerRef.current;
+    if (!pointer || pointer.id !== e.pointerId) return;
+    pointerRef.current = null;
+    if (pointer.axis || e.type === 'pointercancel') lastDragEndAt.current = performance.now();
+    if (e.type === 'pointerup' && pointer.axis === 'x' && e.timeStamp - pointer.time < 100) {
+      startInertia(pointer.velocity);
+    }
+  };
+
+  useEffect(() => {
+    if (!active) {
+      pointerRef.current = null;
+      stopInertia();
+    }
+  }, [active, stopInertia]);
 
   useEffect(() => {
     const scrim = scrimRef.current;
-    if (!scrim) return;
+    const closeButton = closeButtonRef.current;
+    if (!scrim || !closeButton) return;
     const close = () => {
-      if (performance.now() - openStartedAtRef.current < 250) return;
+      if (closingRef.current) return;
       const el = focusedElRef.current;
       if (!el) return;
       const parent = el.parentElement;
       const overlay = viewerRef.current?.querySelector('.enlarge');
       if (!overlay) return;
+      closingRef.current = true;
       const refDiv = parent.querySelector('.item__image--reference');
       const originalPos = originalTilePositionRef.current;
       if (!originalPos) {
@@ -369,14 +349,14 @@ export default function DomeGallery({
         focusedElRef.current = null;
         rootRef.current?.removeAttribute('data-enlarging');
         openingRef.current = false;
-        unlockScroll();
+        closingRef.current = false;
         return;
       }
       const currentRect = overlay.getBoundingClientRect();
       const rootRect = rootRef.current.getBoundingClientRect();
       const originalPosRelativeToRoot = {
-        left: originalPos.left - rootRect.left,
-        top: originalPos.top - rootRect.top,
+        left: originalPos.left,
+        top: originalPos.top,
         width: originalPos.width,
         height: originalPos.height
       };
@@ -406,9 +386,14 @@ export default function DomeGallery({
         animatingOverlay.style.opacity = '0';
       });
       const cleanup = () => {
+        if (!closingRef.current) return;
+        closingRef.current = false;
+        clearTimeout(closeFallback);
         animatingOverlay.remove();
         originalTilePositionRef.current = null;
+        if (!rootRef.current) return;
         if (refDiv) refDiv.remove();
+        el.removeAttribute('data-focused');
         parent.style.transition = 'none';
         el.style.transition = 'none';
         parent.style.setProperty('--rot-y-delta', '0deg');
@@ -419,6 +404,7 @@ export default function DomeGallery({
           el.style.zIndex = 0;
           focusedElRef.current = null;
           rootRef.current?.removeAttribute('data-enlarging');
+          if (active && document.activeElement === closeButton) el.focus({ preventScroll: true });
           requestAnimationFrame(() => {
             parent.style.transition = '';
             el.style.transition = 'opacity 300ms ease-out';
@@ -428,31 +414,35 @@ export default function DomeGallery({
                 el.style.transition = '';
                 el.style.opacity = '';
                 openingRef.current = false;
-                if (!draggingRef.current) unlockScroll();
               }, 300);
             });
           });
         });
       };
+      const closeFallback = setTimeout(cleanup, enlargeTransitionMs + 100);
       animatingOverlay.addEventListener('transitionend', cleanup, { once: true });
     };
     scrim.addEventListener('click', close);
+    closeButton.addEventListener('click', close);
+    if (!active) close();
     const onKey = e => {
-      if (e.key === 'Escape') close();
+      if (e.key !== 'Escape') return;
+      if (focusedElRef.current) close();
+      else if (active) onExit?.();
     };
     window.addEventListener('keydown', onKey);
     return () => {
       scrim.removeEventListener('click', close);
+      closeButton.removeEventListener('click', close);
       window.removeEventListener('keydown', onKey);
     };
-  }, [enlargeTransitionMs, unlockScroll]);
+  }, [active, enlargeTransitionMs, onExit]);
 
   const openItemFromElement = useCallback(
     el => {
       if (openingRef.current) return;
       openingRef.current = true;
-      openStartedAtRef.current = performance.now();
-      lockScroll();
+      stopInertia();
       const parent = el.parentElement;
       focusedElRef.current = el;
       el.setAttribute('data-focused', 'true');
@@ -484,11 +474,14 @@ export default function DomeGallery({
         openingRef.current = false;
         focusedElRef.current = null;
         parent.removeChild(refDiv);
-        unlockScroll();
+        el.removeAttribute('data-focused');
+        parent.style.removeProperty('--rot-y-delta');
+        parent.style.removeProperty('--rot-x-delta');
         return;
       }
 
-      originalTilePositionRef.current = { left: tileR.left, top: tileR.top, width: tileR.width, height: tileR.height };
+      const rootR = rootRef.current.getBoundingClientRect();
+      originalTilePositionRef.current = { left: tileR.left - rootR.left, top: tileR.top - rootR.top, width: tileR.width, height: tileR.height };
       el.style.visibility = 'hidden';
       el.style.zIndex = 0;
       const overlay = document.createElement('div');
@@ -524,6 +517,7 @@ export default function DomeGallery({
         overlay.style.opacity = '1';
         overlay.style.transform = 'translate(0px, 0px) scale(1, 1)';
         rootRef.current?.setAttribute('data-enlarging', 'true');
+        closeButtonRef.current?.focus({ preventScroll: true });
       }, 16);
 
       const wantsResize = openedImageWidth || openedImageHeight;
@@ -559,36 +553,19 @@ export default function DomeGallery({
         overlay.addEventListener('transitionend', onFirstEnd);
       }
     },
-    [enlargeTransitionMs, lockScroll, openedImageHeight, openedImageWidth, segments, unlockScroll]
+    [enlargeTransitionMs, openedImageHeight, openedImageWidth, segments, stopInertia]
   );
 
-  const onTileClick = useCallback(
-    e => {
-      if (draggingRef.current) return;
-      if (movedRef.current) return;
-      if (performance.now() - lastDragEndAt.current < 80) return;
-      if (openingRef.current) return;
-      openItemFromElement(e.currentTarget);
-    },
-    [openItemFromElement]
-  );
-
-  const onTilePointerUp = useCallback(
-    e => {
-      if (e.pointerType !== 'touch') return;
-      if (draggingRef.current) return;
-      if (movedRef.current) return;
-      if (performance.now() - lastDragEndAt.current < 80) return;
-      if (openingRef.current) return;
-      openItemFromElement(e.currentTarget);
-    },
-    [openItemFromElement]
-  );
+  const onTileClick = (e) => {
+    if (!active || pointerRef.current?.axis || openingRef.current) return;
+    if (e.detail !== 0 && performance.now() - lastDragEndAt.current < 180) return;
+    openItemFromElement(e.currentTarget);
+  };
 
   useEffect(() => {
     return () => {
       stopInertia();
-      document.body.classList.remove('dg-scroll-lock');
+      if (drawRAF.current !== null) cancelAnimationFrame(drawRAF.current);
     };
   }, [stopInertia]);
 
@@ -596,6 +573,7 @@ export default function DomeGallery({
     <div
       ref={rootRef}
       className="sphere-root"
+      data-dome-active={active}
       style={{
         ['--segments-x']: segments,
         ['--segments-y']: segments,
@@ -605,7 +583,18 @@ export default function DomeGallery({
         ['--image-filter']: grayscale ? 'grayscale(1)' : 'none'
       }}
     >
-      <div ref={mainRef} className="sphere-main">
+      <div
+        ref={mainRef}
+        className="sphere-main"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endPointer}
+        onPointerCancel={endPointer}
+        onLostPointerCapture={endPointer}
+        onPointerLeave={e => {
+          if (!e.currentTarget.hasPointerCapture(e.pointerId)) endPointer(e);
+        }}
+      >
         <div className="stage">
           <div ref={sphereRef} className="sphere">
             {items.map((it, i) => (
@@ -628,16 +617,21 @@ export default function DomeGallery({
                 <div
                   className="item__image"
                   role="button"
-                  tabIndex={0}
+                  tabIndex={active ? 0 : -1}
+                  aria-disabled={!active}
                   aria-label={it.alt || 'Open image'}
                   onKeyDown={e => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       onTileClick(e);
+                    } else if (active && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+                      e.preventDefault();
+                      stopInertia();
+                      rotationRef.current.y = wrapAngleSigned(rotationRef.current.y + (e.key === 'ArrowRight' ? -15 : 15));
+                      drawRotation();
                     }
                   }}
                   onClick={onTileClick}
-                  onPointerUp={onTilePointerUp}
                 >
                   <img src={it.src} draggable={false} alt={it.alt} />
                 </div>
@@ -654,6 +648,9 @@ export default function DomeGallery({
         <div className="viewer" ref={viewerRef}>
           <div ref={scrimRef} className="scrim" />
           <div ref={frameRef} className="frame" />
+          <button type="button" ref={closeButtonRef} className="dome-close-photo">
+            Close photo
+          </button>
         </div>
       </div>
     </div>
