@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useCallback } from 'react';
+import { useEffect, useMemo, useRef, useCallback, useState } from 'react';
 import './DomeGallery.css';
 
 const DEFAULT_IMAGES = [
@@ -123,7 +123,8 @@ export default function DomeGallery({
   openedImageBorderRadius = '30px',
   grayscale = true,
   active = true,
-  onExit
+  onExit,
+  onActivate
 }) {
   const rootRef = useRef(null);
   const mainRef = useRef(null);
@@ -142,6 +143,8 @@ export default function DomeGallery({
   const inertiaRAF = useRef(null);
   const openingRef = useRef(false);
   const lastDragEndAt = useRef(0);
+  const inactiveTapRef = useRef(null);
+  const [cueTop, setCueTop] = useState(null);
 
   const items = useMemo(() => buildItems(images, segments), [images, segments]);
 
@@ -258,53 +261,64 @@ export default function DomeGallery({
     });
   }, [applyTransform]);
 
-  const startInertia = (vx) => {
+  const startInertia = (speed) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let speed = clamp(vx, -1.4, 1.4) * 0.4;
-    let elapsed = 0;
-    let previous = performance.now();
-    const decay = 0.94 + 0.055 * clamp(dragDampening ?? 0.6, 0, 1);
+    stopInertia();
+    if (drawRAF.current !== null) {
+      cancelAnimationFrame(drawRAF.current);
+      drawRAF.current = null;
+    }
+    // Decay the same angular velocity used during drag, regardless of refresh rate.
+    const decayMs = 120 + 70 * clamp(dragDampening, 0, 1);
+    const began = performance.now();
+    let previous = began;
     const step = (time) => {
-      const dt = Math.min(time - previous, 40);
+      const dt = Math.min(Math.max(0, time - previous), 40);
       previous = time;
-      elapsed += dt;
-      speed *= decay ** (dt / 16.67);
-      if (Math.abs(speed) < 0.008 || elapsed > 1400) {
+      const decay = Math.exp(-dt / decayMs);
+      rotationRef.current.y += speed * decayMs * (1 - decay);
+      speed *= decay;
+      applyTransform(0, rotationRef.current.y);
+      if (Math.abs(speed) < 0.004 || time - began > 900) {
         inertiaRAF.current = null;
         return;
       }
-      rotationRef.current.y = wrapAngleSigned(rotationRef.current.y + speed * dt / 16.67);
-      applyTransform(0, rotationRef.current.y);
       inertiaRAF.current = requestAnimationFrame(step);
     };
-    stopInertia();
     inertiaRAF.current = requestAnimationFrame(step);
   };
 
   const onPointerDown = (e) => {
-    if (!active || focusedElRef.current || !e.isPrimary || e.button !== 0) return;
+    if (focusedElRef.current || !e.isPrimary || e.button !== 0) return;
     stopInertia();
+    const radius = lockedRadiusRef.current || minRadius || 600;
     pointerRef.current = {
       id: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX,
-      start: rotationRef.current.y, time: e.timeStamp, velocity: 0, axis: null
+      start: wrapAngleSigned(rotationRef.current.y), time: e.timeStamp, velocity: 0, axis: null,
+      gain: Math.max(1 / dragSensitivity, 180 / (Math.PI * radius))
     };
   };
 
   const onPointerMove = (e) => {
     const pointer = pointerRef.current;
-    if (!active || !pointer || pointer.id !== e.pointerId) return;
+    if (!pointer || pointer.id !== e.pointerId) return;
     const dx = e.clientX - pointer.x;
     const dy = e.clientY - pointer.y;
     if (!pointer.axis) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
       pointer.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      if (pointer.axis === 'x') e.currentTarget.setPointerCapture(e.pointerId);
+      if (active && pointer.axis === 'x') e.currentTarget.setPointerCapture(e.pointerId);
     }
-    if (pointer.axis !== 'x') return;
-    pointer.velocity = (e.clientX - pointer.lastX) / Math.max(1, e.timeStamp - pointer.time);
-    pointer.lastX = e.clientX;
-    pointer.time = e.timeStamp;
-    rotationRef.current.y = wrapAngleSigned(pointer.start + dx / dragSensitivity);
+    if (!active || pointer.axis !== 'x') return;
+    const deltaTime = e.timeStamp - pointer.time;
+    if (deltaTime >= 1) {
+      const v = clamp((e.clientX - pointer.lastX) / deltaTime, -2.7, 2.7);
+      const blend = 1 - Math.exp(-deltaTime / 45);
+      pointer.velocity += (v - pointer.velocity) * blend;
+      pointer.lastX = e.clientX;
+      pointer.time = e.timeStamp;
+    }
+    rotationRef.current.y = pointer.start + dx * pointer.gain;
     drawRotation();
   };
 
@@ -313,8 +327,26 @@ export default function DomeGallery({
     if (!pointer || pointer.id !== e.pointerId) return;
     pointerRef.current = null;
     if (pointer.axis || e.type === 'pointercancel') lastDragEndAt.current = performance.now();
-    if (e.type === 'pointerup' && pointer.axis === 'x' && e.timeStamp - pointer.time < 100) {
-      startInertia(pointer.velocity);
+    if (e.type !== 'pointerup') {
+      if (!active) inactiveTapRef.current = null;
+      return;
+    }
+    if (!active && onActivate && !pointer.axis &&
+        Math.hypot(e.clientX - pointer.x, e.clientY - pointer.y) < 8 &&
+        e.timeStamp - pointer.time < 450) {
+      if (inactiveTapRef.current !== null && e.timeStamp - inactiveTapRef.current < 4000) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const top = Math.max(12, 12 - rect.top);
+        const bottom = Math.max(top, Math.min(rect.height - 58, window.innerHeight - rect.top - 56));
+        setCueTop(clamp(e.clientY - rect.top - 48, top, bottom));
+        inactiveTapRef.current = null;
+      } else {
+        inactiveTapRef.current = e.timeStamp;
+      }
+    } else if (active && pointer.axis === 'x') {
+      const gap = e.timeStamp - pointer.time;
+      const speed = pointer.velocity * pointer.gain * Math.exp(-Math.max(0, gap) / 65);
+      if (gap < 125 && Math.abs(speed) > 0.006) startInertia(speed);
     }
   };
 
@@ -322,6 +354,9 @@ export default function DomeGallery({
     if (!active) {
       pointerRef.current = null;
       stopInertia();
+    } else {
+      inactiveTapRef.current = null;
+      setCueTop(null);
     }
   }, [active, stopInertia]);
 
@@ -641,7 +676,6 @@ export default function DomeGallery({
         </div>
 
         <div className="overlay" />
-        <div className="overlay overlay--blur" />
         <div className="edge-fade edge-fade--top" />
         <div className="edge-fade edge-fade--bottom" />
 
@@ -653,6 +687,16 @@ export default function DomeGallery({
           </button>
         </div>
       </div>
+      {!active && onActivate && cueTop !== null && (
+        <button
+          type="button"
+          className="dome-activation-cue"
+          style={{ top: cueTop }}
+          onClick={onActivate}
+        >
+          Explore dome
+        </button>
+      )}
     </div>
   );
 }

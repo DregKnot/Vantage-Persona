@@ -618,6 +618,7 @@ export default function ServicesIntroSection() {
                     <DomeGallery
                       images={CHILDREN_IMAGES}
                       active={isDomeActive}
+                      onActivate={() => setIsDomeActive(true)}
                       onExit={() => setIsDomeActive(false)}
                       openedImageWidth="min(400px, 86vw, 72dvh)"
                       openedImageHeight="min(400px, 86vw, 72dvh)"
