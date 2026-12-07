@@ -61,7 +61,8 @@
 }
 
 .row .photo img { object-position: center 15%; }
-.imageRight .photo img { object-position: center; }
+.imageRight .photo img,
+.row .arrivalPhoto img { object-position: center; }
 
 .storefronts {
     border-top: 1px solid rgba(133, 95, 42, 0.28);

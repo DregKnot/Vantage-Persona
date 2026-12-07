@@ -15,15 +15,16 @@ const storefronts = [
   { file: "pexels-willianjusten-15925268.webp", alt: "A pedestrian passes a Chanel storefront at dusk.", slot: styles.lowerRight },
 ];
 
-function EditorialPhoto({ src, alt, sizes = rowSizes, className = "" }: {
+function EditorialPhoto({ src, alt, sizes = rowSizes, className = "", quality }: {
   src: string;
   alt: string;
   sizes?: string;
   className?: string;
+  quality?: 75 | 85;
 }) {
   return (
     <figure className={`${styles.photo} ${className}`}>
-      <Image src={src} alt={alt} fill sizes={sizes} loading="lazy" />
+      <Image src={src} alt={alt} fill sizes={sizes} quality={quality} loading="lazy" />
     </figure>
   );
 }
@@ -88,8 +89,10 @@ export default function VisionSection() {
             <p>From the first fitting to the moment you arrive, the look is planned around the occasion.</p>
           </div>
           <EditorialPhoto
-            src="/pictures/atelier/ceremonial-arrival.webp"
-            alt="Two guests exchange a glance as they arrive at a formal evening event."
+            src="/pictures/atelier/ceremonial-arrival-editorial.webp"
+            alt="In black tie and a champagne evening gown, two guests leave a black saloon as photographers capture their arrival."
+            quality={85}
+            className={styles.arrivalPhoto}
           />
         </section>
 
