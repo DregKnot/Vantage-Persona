@@ -1,0 +1,53 @@
+/* Only the homepage's desktop navbar adopts the campaign treatment.
+   The legacy navbar and mobile hero files remain completely unchanged. */
+@media (min-width: 1025px) {
+  body:has([data-vp-split-hero]) .vantage-nav-container {
+    width: 94.1%;
+    max-width: none;
+  }
+
+  body:has([data-vp-split-hero]) .vantage-nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    height: clamp(58px, 4.72vw, 79px);
+    padding: 0 clamp(20px, 2.25vw, 38px);
+    border-radius: 13px;
+    border-color: rgba(251, 244, 230, .23);
+    background: linear-gradient(180deg, rgba(45, 34, 27, .75), rgba(27, 18, 14, .65));
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+    box-shadow: none;
+  }
+
+  body:has([data-vp-split-hero]) .nav-logo a {
+    width: clamp(100px, 10.05vw, 168px);
+    height: clamp(45px, 3.8vw, 63px);
+    background: url("/Vantage-Persona-Brand-Kit/Vantage-Persona-Horizontal-Transparent.svg") left center / contain no-repeat;
+  }
+
+  body:has([data-vp-split-hero]) .nav-logo img { display: none; }
+
+  body:has([data-vp-split-hero]) .nav-pills {
+    gap: clamp(9px, 1.4vw, 25px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  body:has([data-vp-split-hero]) .nav-item,
+  body:has([data-vp-split-hero]) .nav-cta {
+    padding: 7px 2px;
+    color: #FBF4E6;
+    background: transparent;
+    font-size: clamp(13px, 1.04vw, 18px);
+    font-weight: 500;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+  }
+
+  body:has([data-vp-split-hero]) .nav-item:is(:hover, .active),
+  body:has([data-vp-split-hero]) .nav-cta { border-bottom-color: #D6B478; }
+  body:has([data-vp-split-hero]) .nav-actions { justify-self: end; }
+  body:has([data-vp-split-hero]) .nav-cta .arrow-circle { display: none; }
+}

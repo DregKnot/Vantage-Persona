@@ -1,0 +1,132 @@
+.hero { display: none; }
+
+@font-face {
+  font-family: "VP Split Bodoni";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/desktop-hero/bodoni-moda-italic.woff") format("woff");
+  unicode-range: U+0020,U+0041-005A;
+}
+
+@media (min-width: 1025px) {
+  .hero + :global(#hero) { display: none; }
+
+  .hero {
+    --split-left: polygon(0 0, 56.4% 0, 40.3% 100%, 0 100%);
+    --split-right: polygon(56.4% 0, 100% 0, 100% 100%, 40.3% 100%);
+    display: block;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    /* Keep the diagonal and the real text/mark aligned to the approved photograph. */
+    aspect-ratio: 1672 / 941;
+    background: #0D0A08;
+  }
+
+  .light, .art, .lightSweep, .copy {
+    position: absolute;
+    inset: 0;
+  }
+
+  .light {
+    clip-path: var(--split-right);
+    background: #BC9A68;
+  }
+
+  .art {
+    background: url("/desktop-hero/split-latte.webp") center / 100% 100% no-repeat;
+  }
+
+  .monogram {
+    position: absolute;
+    top: max(17.75%, 108px);
+    left: 50%;
+    width: 16.63%;
+    height: auto;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .copy {
+    text-align: center;
+    pointer-events: none;
+    user-select: text;
+  }
+
+  .leftCopy { color: #FBF4E6; clip-path: var(--split-left); }
+  .rightCopy { color: #0D0A08; clip-path: var(--split-right); }
+
+  .wordmark {
+    position: absolute;
+    top: 45.7%;
+    left: 0;
+    right: 0;
+    font: italic 500 4.55vw/1.13 "VP Split Bodoni", Georgia, serif;
+    letter-spacing: -.035em;
+    text-transform: uppercase;
+  }
+
+  .wordmark, .description { pointer-events: auto; width: fit-content; margin-inline: auto; }
+
+  .description {
+    position: absolute;
+    top: 66.8%;
+    left: 0;
+    right: 0;
+    font: 500 clamp(13px, 1.255vw, 29px)/1.5 var(--font-plus-jakarta), Arial, sans-serif;
+  }
+
+  .cta {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 72.9%;
+    left: 50%;
+    height: max(5.85%, 44px);
+    padding-inline: clamp(17px, 2.3vw, 48px);
+    transform: translateX(-50%);
+    border-radius: 4px;
+    border: 1px solid #D4AF37;
+    color: #FBF4E6;
+    background: #0D0A08;
+    font: 500 clamp(13px, 1.13vw, 24px)/1 var(--font-plus-jakarta), Arial, sans-serif;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .cta:hover { background: #302317; }
+  .cta:focus-visible { outline: 2px solid #FBF4E6; outline-offset: 3px; }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .lightSweep { display: none; }
+}
+
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Pure opacity lighting: no hot pointer loop, no geometry movement. */
+  .lightSweep {
+    display: block;
+    opacity: 0;
+    transition: opacity .45s ease;
+  }
+
+  .leftSweep {
+    clip-path: var(--split-left);
+    background: radial-gradient(ellipse at 19% 39%, #edc18e22 0%, transparent 43%);
+  }
+
+  .rightSweep {
+    clip-path: var(--split-right);
+    background: radial-gradient(ellipse at 81% 41%, #fbf4e629 0%, transparent 43%);
+  }
+
+  .lightSweep:hover { opacity: 1; }
+}
