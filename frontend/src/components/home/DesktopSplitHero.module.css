@@ -31,11 +31,11 @@
 
   .light {
     clip-path: var(--split-right);
-    background: #BC9A68;
+    background: #FAECD7;
   }
 
   .art {
-    background: url("/desktop-hero/split-latte-portrait.webp") center / 100% 100% no-repeat;
+    background: url("/desktop-hero/split-atelier-brown.webp") center / 100% 100% no-repeat;
   }
 
   .monogram {
