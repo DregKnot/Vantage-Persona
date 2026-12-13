@@ -1,5 +1,13 @@
-/* Only the homepage's desktop navbar adopts the campaign treatment.
-   The legacy navbar and mobile hero files remain completely unchanged. */
+/* Shared surface for the homepage navigation and the hero action. */
+body:has([data-vp-split-hero]) {
+  --vp-nav-tint: rgba(255, 255, 255, .05);
+  --vp-nav-tint-on-champagne: rgba(28, 21, 17, .82);
+}
+@media (min-width: 1025px) {
+  body:has([data-vp-split-hero]) {
+    --vp-nav-tint: linear-gradient(180deg, rgba(45, 34, 27, .75), rgba(27, 18, 14, .65));
+  }
+}
 @media (min-width: 1025px) {
   body:has([data-vp-split-hero]) .vantage-nav-container {
     width: 94.1%;
@@ -13,7 +21,7 @@
     padding: 0 clamp(20px, 2.25vw, 38px);
     border-radius: 13px;
     border-color: rgba(251, 244, 230, .23);
-    background: linear-gradient(180deg, rgba(45, 34, 27, .75), rgba(27, 18, 14, .65));
+    background: var(--vp-nav-tint);
     backdrop-filter: blur(9px);
     -webkit-backdrop-filter: blur(9px);
     box-shadow: none;
@@ -50,4 +58,14 @@
   body:has([data-vp-split-hero]) .nav-cta { border-bottom-color: #D6B478; }
   body:has([data-vp-split-hero]) .nav-actions { justify-self: end; }
   body:has([data-vp-split-hero]) .nav-cta .arrow-circle { display: none; }
+}
+
+
+@media (max-width: 1024px) {
+  body:has([data-vp-split-hero]) .vantage-nav {
+    background: var(--vp-nav-tint);
+  }
+  body:has([data-vp-split-hero][data-portrait="1"]) .vantage-nav {
+    background: var(--vp-nav-tint-on-champagne);
+  }
 }

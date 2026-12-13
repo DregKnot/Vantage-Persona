@@ -1,108 +1,111 @@
-.hero { display: none; }
-
 @font-face {
-  font-family: "VP Split Bodoni";
+  font-family: "VP Bodoni Moda";
+  src: url("/desktop-hero/bodoni-moda-bold-italic.woff") format("woff");
   font-style: italic;
-  font-weight: 500;
+  font-weight: 700;
   font-display: swap;
-  src: url("/desktop-hero/bodoni-moda-italic.woff") format("woff");
   unicode-range: U+0020,U+0041-005A;
 }
+.hero {
+  --umber: #0d0a08;
+  --champagne: #faecd7;
+  --parchment: #fbf4e6;
+  --brass: #d6b478;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--umber);
+  color: var(--parchment);
+}
+.light, .art { position: absolute; inset: 0; pointer-events: none; }
+.light { background: var(--champagne); }
+.art img { position: absolute; object-fit: contain; object-position: center bottom; }
+.copy { position: relative; text-align: center; }
+.monogram { height: auto; margin-inline: auto; display: block; }
+.headline {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font: italic 700 clamp(31px, 9.6vw, 62px)/1.36 "VP Bodoni Moda", Georgia, serif;
+  letter-spacing: -.04em;
+  text-transform: uppercase;
+}
+.headline span {
+  white-space: nowrap;
+  transform: scale(.81, 1.66);
+  -webkit-text-stroke: .014em currentColor;
+}
+.copy p {
+  margin: 16px auto 12px;
+  font: 400 13px/1.5 var(--font-plus-jakarta), Arial, sans-serif;
+  letter-spacing: .01em;
+}
+.cta {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 21px;
+  border: 1px solid var(--brass);
+  background: var(--vp-nav-tint, #292018);
+  color: var(--parchment);
+  text-decoration: none;
+  font: 600 10px/1 var(--font-plus-jakarta), Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .15em;
+}
+.hero :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 @media (min-width: 1025px) {
-  .hero + :global(#hero) { display: none; }
+  .hero { aspect-ratio: 16/9; min-height: 570px; }
+  /* Symmetric endpoints keep both background areas exactly equal. */
+  .light { clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }
+  .art img { bottom: 0; height: min(85%, 870px); width: 36.5%; }
+  .art .man { left: 1.5%; object-position: left bottom; }
+  .art .woman { right: 1.5%; object-position: right bottom; }
+  .copy { position: absolute; top: 25%; left: 31.5%; width: 37%; }
+  .monogram { width: clamp(80px, 9vw, 180px); transform: translateX(22%); margin-bottom: clamp(25px, 3vw, 65px); }
+  .headline { font-size: clamp(46px, 5.15vw, 116px); }
+  .headline, .copy p { color: #fff; mix-blend-mode: difference; }
+  .copy p {
+    max-width: 92%;
+    font-size: clamp(11px, .95vw, 19px);
+    margin: clamp(15px, 1.85vw, 34px) auto 14px;
+  }
+  .controls { display: none; }
+}
 
-  .hero {
-    --split-left: polygon(0 0, 56.4% 0, 40.3% 100%, 0 100%);
-    --split-right: polygon(56.4% 0, 100% 0, 100% 100%, 40.3% 100%);
-    display: block;
+@media (max-width: 1024px) {
+  .hero { padding-top: clamp(142px, 19vw, 160px); }
+  .hero[data-portrait="1"] { color: var(--umber); }
+  .hero[data-portrait="1"] .cta { background: var(--vp-nav-tint-on-champagne, #463c30); }
+  .light { display: none; }
+  .hero[data-portrait="1"] .light { display: block; }
+  .art { position: relative; height: clamp(255px, 45svh, 550px); }
+  .art img { width: 100%; height: 100%; padding-inline: 12px; }
+  .hero[data-portrait="0"] .woman,
+  .hero[data-portrait="1"] .man { visibility: hidden; }
+  .copy { margin: 9px auto 0; padding: 0 16px; }
+  .monogram { width: 49px; margin-bottom: 12px; }
+  .controls {
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    /* Keep the diagonal and the real text/mark aligned to the approved photograph. */
-    aspect-ratio: 1672 / 941;
-    background: #0D0A08;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 11px auto 0;
+    padding-bottom: 17px;
   }
-
-  .light, .art, .copy {
-    position: absolute;
-    inset: 0;
+  .controls button {
+    min-width: 44px; min-height: 44px; padding: 0 8px;
+    color: inherit; background: transparent; border: 0;
+    border-bottom: 1px solid transparent;
+    font: 500 11px/1 var(--font-plus-jakarta), Arial, sans-serif;
+    letter-spacing: .08em; cursor: pointer;
   }
-
-  .light {
-    clip-path: var(--split-right);
-    background: #FAECD7;
-  }
-
-  .art {
-    background: url("/desktop-hero/split-atelier-brown.webp") center / 100% 100% no-repeat;
-  }
-
-  .monogram {
-    position: absolute;
-    top: max(17.75%, 108px);
-    left: 50%;
-    width: 16.63%;
-    height: auto;
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
-
-  .copy {
-    text-align: center;
-    pointer-events: none;
-    user-select: text;
-  }
-
-  .leftCopy { color: #FBF4E6; clip-path: var(--split-left); }
-  .rightCopy { color: #0D0A08; clip-path: var(--split-right); }
-
-  .wordmark {
-    position: absolute;
-    top: 45.7%;
-    left: 0;
-    right: 0;
-    font: italic 500 4.55vw/1.13 "VP Split Bodoni", Georgia, serif;
-    letter-spacing: -.035em;
-    text-transform: uppercase;
-  }
-
-  .wordmark, .description { pointer-events: auto; width: fit-content; margin-inline: auto; }
-
-  .description {
-    position: absolute;
-    top: 66.8%;
-    left: 0;
-    right: 0;
-    font: 500 clamp(13px, 1.255vw, 29px)/1.5 var(--font-plus-jakarta), Arial, sans-serif;
-  }
-
-  .cta {
-    display: grid;
-    place-items: center;
-    position: absolute;
-    top: 72.9%;
-    left: 50%;
-    height: max(5.85%, 44px);
-    padding-inline: clamp(17px, 2.3vw, 48px);
-    transform: translateX(-50%);
-    border-radius: 4px;
-    border: 1px solid #D4AF37;
-    color: #FBF4E6;
-    background: #0D0A08;
-    font: 500 clamp(13px, 1.13vw, 24px)/1 var(--font-plus-jakarta), Arial, sans-serif;
-    white-space: nowrap;
-    text-decoration: none;
-  }
-
-  .cta:focus-visible { outline: 2px solid #FBF4E6; outline-offset: 3px; }
-
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+  .controls button[aria-pressed="true"] { border-bottom-color: currentColor; }
+  .play { margin-left: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .controls .play { display: none; }
 }

@@ -1,33 +1,71 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import styles from "./DesktopSplitHero.module.css";
 
-const heroCopy = (
-  <>
-    <span className={styles.wordmark}>Style Beyond<br />Appearance</span>
-    <span className={styles.description}>Personal styling and photography, shaped around you.</span>
-  </>
-);
-
 export default function DesktopSplitHero() {
+  const section = useRef<HTMLElement>(null);
+  const [portrait, setPortrait] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [canRotate, setCanRotate] = useState(false);
+
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 1024px)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = true;
+    function sync() {
+      setCanRotate(mobile.matches && !reduced.matches && !document.hidden && inView);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    });
+    if (section.current) observer.observe(section.current);
+    mobile.addEventListener("change", sync);
+    reduced.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      observer.disconnect();
+      mobile.removeEventListener("change", sync);
+      reduced.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!canRotate || !playing) return;
+    const timer = window.setTimeout(() => setPortrait((current) => 1 - current), 7500);
+    return () => window.clearTimeout(timer);
+  }, [canRotate, playing, portrait]);
+
+  function pick(index: number) {
+    setPlaying(false);
+    setPortrait(index);
+  }
+
   return (
-    <section className={styles.hero} aria-labelledby="split-hero-title" data-vp-split-hero>
+    <section ref={section} id="hero" className={styles.hero} aria-labelledby="split-hero-title" data-vp-split-hero data-portrait={portrait}>
       <div className={styles.light} aria-hidden="true" />
-      <div className={styles.art} aria-hidden="true" />
-      <Image
-        className={styles.monogram}
-        src="/Vantage-Persona-Brand-Kit/Vantage-Persona-Monogram-Transparent.svg"
-        width={560}
-        height={570}
-        alt=""
-        unoptimized
-      />
-      <div className={styles.sr}>
-        <h1 id="split-hero-title">Style Beyond Appearance</h1>
-        <p>Personal styling and photography, shaped around you.</p>
+      <div className={styles.art} aria-hidden="true">
+        <Image className={styles.man} src="/desktop-hero/camel-portrait.webp" width={1079} height={1457} alt="" unoptimized loading="eager" fetchPriority="high" />
+        <Image className={styles.woman} src="/desktop-hero/espresso-portrait.webp" width={1079} height={1457} alt="" unoptimized loading="eager" />
       </div>
-      <div className={`${styles.copy} ${styles.leftCopy}`} aria-hidden="true">{heroCopy}</div>
-      <div className={`${styles.copy} ${styles.rightCopy}`} aria-hidden="true">{heroCopy}</div>
-      <a className={styles.cta} href="#services-intro">Explore styling</a>
+      <div className={styles.copy}>
+        <Image className={styles.monogram} src="/Vantage-Persona-Brand-Kit/Vantage-Persona-Monogram-Transparent.svg" width={560} height={570} alt="" unoptimized />
+        <h1 id="split-hero-title" className={styles.headline} aria-label="Style Beyond Appearance">
+          <span>Style Beyond</span>
+          <span>Appearance</span>
+        </h1>
+        <p>Personal styling and photography, shaped around you.</p>
+        <a className={styles.cta} href="#services-intro">Explore styling</a>
+      </div>
+      <div className={styles.controls} role="group" aria-label="Hero portraits">
+        <button type="button" aria-label="Show camel portrait" aria-pressed={portrait === 0} onClick={() => pick(0)}>01</button>
+        <button type="button" aria-label="Show espresso portrait" aria-pressed={portrait === 1} onClick={() => pick(1)}>02</button>
+        <button type="button" className={styles.play} onClick={() => setPlaying((current) => !current)}>{playing ? "Pause" : "Play"}</button>
+      </div>
     </section>
   );
 }
