@@ -24,7 +24,7 @@
     background: #0D0A08;
   }
 
-  .light, .art, .lightSweep, .copy {
+  .light, .art, .copy {
     position: absolute;
     inset: 0;
   }
@@ -35,7 +35,7 @@
   }
 
   .art {
-    background: url("/desktop-hero/split-latte.webp") center / 100% 100% no-repeat;
+    background: url("/desktop-hero/split-latte-portrait.webp") center / 100% 100% no-repeat;
   }
 
   .monogram {
@@ -95,7 +95,6 @@
     text-decoration: none;
   }
 
-  .cta:hover { background: #302317; }
   .cta:focus-visible { outline: 2px solid #FBF4E6; outline-offset: 3px; }
 
   .sr {
@@ -106,27 +105,4 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-
-  .lightSweep { display: none; }
-}
-
-@media (min-width: 1025px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  /* Pure opacity lighting: no hot pointer loop, no geometry movement. */
-  .lightSweep {
-    display: block;
-    opacity: 0;
-    transition: opacity .45s ease;
-  }
-
-  .leftSweep {
-    clip-path: var(--split-left);
-    background: radial-gradient(ellipse at 19% 39%, #edc18e22 0%, transparent 43%);
-  }
-
-  .rightSweep {
-    clip-path: var(--split-right);
-    background: radial-gradient(ellipse at 81% 41%, #fbf4e629 0%, transparent 43%);
-  }
-
-  .lightSweep:hover { opacity: 1; }
 }

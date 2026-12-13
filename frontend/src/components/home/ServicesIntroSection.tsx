@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import "./ServicesIntroSections.css";
+import EditorialRotation from "./EditorialRotation";
 import Shuffle from "@/components/common/Shuffle";
 
 const DomeGallery = dynamic(() => import("@/components/common/DomeGallery"), {
@@ -251,7 +252,7 @@ export default function ServicesIntroSection() {
                 <div className="services-intro-label-wrap">
                   <span className="services-label-accent" aria-hidden="true" />
                   <span className="services-intro-label">
-                    PERSONAL STYLING &amp; PHOTOGRAPHY
+                    PERSONAL STYLING
                   </span>
                 </div>
 
@@ -260,16 +261,7 @@ export default function ServicesIntroSection() {
                 </h2>
 
                 <p className="services-styling-lead">
-                  An ordinary day can deserve a great outfit, too. We bring
-                  together clothing and accessories around your personality,
-                  your plans, and how you want to feel—from everyday dressing and
-                  professional settings to celebrations that call for something
-                  special.
-                </p>
-
-                <p className="services-styling-support">
-                  Know what you like? Let’s build on it. Still discovering your
-                  style? We’ll help you find your direction.
+                  A look for where you’re going and how you want to feel.
                 </p>
 
                 <div className="services-action-wrapper">
@@ -298,87 +290,7 @@ export default function ServicesIntroSection() {
                 </div>
               </div>
 
-              {/* 4-Image Editorial Collage (1st is the biggest) */}
-              <div
-                className="services-styling-collage-4"
-                aria-label="Editorial 4-Piece Styling Collage"
-              >
-                {/* 1st & Biggest Photograph */}
-                <div className="collage-card-4 card-1-biggest">
-                  <div className="collage-image-frame">
-                    <img
-                      src="/pictures/Cooperate/khalid-boutchich-IG89ai-3Fc8-unsplash.webp"
-                      alt="Complete refined outfit in everyday and professional setting"
-                      className="collage-img"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <div className="collage-card-overlay">
-                    <span className="collage-badge">
-                      <span className="badge-bullet" aria-hidden="true" />
-                      Everyday &amp; Work
-                    </span>
-                  </div>
-                </div>
-
-                {/* 2nd Photograph: Occasion Look */}
-                <div className="collage-card-4 card-2-occasion">
-                  <div className="collage-image-frame">
-                    <img
-                      src="/pictures/clothing_section/pexels-mahdibafande-11673061.webp"
-                      alt="Occasion look styled for evening dinner or celebratory gathering"
-                      className="collage-img"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <div className="collage-card-overlay">
-                    <span className="collage-badge">
-                      <span className="badge-bullet" aria-hidden="true" />
-                      Occasions &amp; Dinners
-                    </span>
-                  </div>
-                </div>
-
-                {/* 3rd Photograph: Fitting & Wardrobe Selection */}
-                <div className="collage-card-4 card-3-fitting">
-                  <div className="collage-image-frame">
-                    <img
-                      src="/pictures/clothing_section/pexels-addy-bronzzz-264850064-14564831.webp"
-                      alt="Tailoring fitting and tactile garment selection with curated accessories"
-                      className="collage-img"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <div className="collage-card-overlay">
-                    <span className="collage-badge">
-                      <span className="badge-bullet" aria-hidden="true" />
-                      Fitting &amp; Coordination
-                    </span>
-                  </div>
-                </div>
-
-                {/* 4th Photograph: Contemporary Tailoring */}
-                <div className="collage-card-4 card-4-tailoring">
-                  <div className="collage-image-frame">
-                    <img
-                      src="/pictures/clothing_section/pexels-begum-bodur-49915278-34188117.webp"
-                      alt="Contemporary styling silhouette and wardrobe alignment"
-                      className="collage-img"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                  <div className="collage-card-overlay">
-                    <span className="collage-badge">
-                      <span className="badge-bullet" aria-hidden="true" />
-                      Curated Wardrobe
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <EditorialRotation />
             </div>
           </section>
 

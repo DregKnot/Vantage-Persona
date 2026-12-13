@@ -69,3 +69,29 @@
 }
 
 #children-booking { scroll-margin-top: 150px; }
+
+.vp-service-sections > .vp-styling-card {
+  background: #fbf4e6;
+  padding-block: clamp(54px, 11vh, 110px);
+}
+.vp-styling-card .services-styling-headline { color: #251a12; }
+.vp-styling-card .services-styling-lead { color: #534336; }
+.vp-styling-card .services-intro-label { color: #705130; }
+.vp-styling-card .primary-styling-btn,
+.vp-styling-card .primary-styling-btn:hover {
+  background: transparent;
+  color: #38291c;
+  border: 0;
+  border-bottom: 1px solid #9a8061;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  text-shadow: none;
+  transition: none;
+  padding-inline: 0;
+  width: fit-content;
+}
+.vp-styling-card .primary-styling-btn::before,
+.vp-styling-card .primary-styling-btn::after { display: none; }
+.vp-styling-card .primary-styling-btn .btn-icon,
+.vp-styling-card .primary-styling-btn:hover .btn-icon { color: inherit; transform: none; transition: none; }

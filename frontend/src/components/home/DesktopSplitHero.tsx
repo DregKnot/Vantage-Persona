@@ -13,8 +13,6 @@ export default function DesktopSplitHero() {
     <section className={styles.hero} aria-labelledby="split-hero-title" data-vp-split-hero>
       <div className={styles.light} aria-hidden="true" />
       <div className={styles.art} aria-hidden="true" />
-      <div className={`${styles.lightSweep} ${styles.leftSweep}`} aria-hidden="true" />
-      <div className={`${styles.lightSweep} ${styles.rightSweep}`} aria-hidden="true" />
       <Image
         className={styles.monogram}
         src="/Vantage-Persona-Brand-Kit/Vantage-Persona-Monogram-Transparent.svg"
