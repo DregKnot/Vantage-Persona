@@ -40,9 +40,8 @@ export default function HintSystem() {
       currentPos.current.y += dy * 0.2;
 
       if (elRef.current) {
-        elRef.current.style.transform = `translate3d(${currentPos.current.x + 15}px, ${
-          currentPos.current.y + 15
-        }px, 0)`;
+        elRef.current.style.transform = `translate3d(${currentPos.current.x + 15}px, ${currentPos.current.y + 15
+          }px, 0)`;
       }
 
       // If settled and invisible, pause RAF to save CPU/battery
