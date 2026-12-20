@@ -49,8 +49,8 @@ export default function DesktopSplitHero() {
     <section ref={section} id="hero" className={styles.hero} aria-labelledby="split-hero-title" data-vp-split-hero data-portrait={portrait}>
       <div className={styles.light} aria-hidden="true" />
       <div className={styles.art} aria-hidden="true">
-        <Image className={styles.man} src="/desktop-hero/camel-portrait.webp" width={1079} height={1457} alt="" unoptimized loading="eager" fetchPriority="high" />
-        <Image className={styles.woman} src="/desktop-hero/espresso-portrait.webp" width={1079} height={1457} alt="" unoptimized loading="eager" />
+        <Image className={styles.man} src="/desktop-hero/Gemini_Generated_Image_c98cd0fcd1f6dd2d.webp" width={1752} height={2336} alt="" unoptimized loading="eager" fetchPriority="high" />
+        <Image className={styles.woman} src="/desktop-hero/Gemini_Generated_Image_07f272500689fd2b.webp" width={1752} height={2336} alt="" unoptimized loading="eager" />
       </div>
       <div className={styles.copy}>
         <Image className={styles.monogram} src="/Vantage-Persona-Brand-Kit/Vantage-Persona-Monogram-Transparent.svg" width={560} height={570} alt="" unoptimized />
