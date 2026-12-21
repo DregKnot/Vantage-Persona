@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import "./ServicesIntroSections.css";
-import EditorialRotation from "./EditorialRotation";
+import StylingOccasions from "./StylingOccasions";
 import Shuffle from "@/components/common/Shuffle";
 
 const DomeGallery = dynamic(() => import("@/components/common/DomeGallery"), {
@@ -241,58 +241,7 @@ export default function ServicesIntroSection() {
       aria-label="Personal Styling, Photography, and Children's Services"
     >
       <div className="vp-service-sections">
-          {/* =====================================================================
-             CARD 1: PERSONAL STYLING
-             Collage in 4 parts with the 1st being the biggest
-             ===================================================================== */}
-          <section className="vp-service-card vp-styling-card" data-cover-pin="">
-            <div className="services-styling-block">
-              {/* Copy Column (Desktop Left ~38%) */}
-              <div className="services-styling-copy">
-                <div className="services-intro-label-wrap">
-                  <span className="services-label-accent" aria-hidden="true" />
-                  <span className="services-intro-label">
-                    PERSONAL STYLING
-                  </span>
-                </div>
-
-                <h2 className="services-styling-headline">
-                  For wherever life takes you.
-                </h2>
-
-                <p className="services-styling-lead">
-                  A look for where you’re going and how you want to feel.
-                </p>
-
-                <div className="services-action-wrapper">
-                  <Link
-                    href="/appointment"
-                    className="services-action-btn primary-styling-btn"
-                    aria-label="Explore Personal Styling appointments and sessions"
-                  >
-                    <span className="btn-text">Explore Personal Styling</span>
-                    <span className="btn-icon" aria-hidden="true">
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M5 12h14" />
-                        <path d="m12 5 7 7-7 7" />
-                      </svg>
-                    </span>
-                  </Link>
-                </div>
-              </div>
-
-              <EditorialRotation />
-            </div>
-          </section>
+          <StylingOccasions />
 
           {/* =====================================================================
              CARD 2: PHOTOGRAPHY
