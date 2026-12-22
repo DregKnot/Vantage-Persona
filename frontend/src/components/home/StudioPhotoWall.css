@@ -43,12 +43,28 @@
 .vp-angled-studio .story-dialog button {cursor:pointer;min-height:44px;padding:0 10px;background:none;border:1px solid #a38260;color:#f4e0c4;border-radius:3px;font-size:12px}
 .vp-angled-studio .story-nav {display:flex;flex-wrap:wrap;gap:7px}
 @media(max-width:760px){
-.vp-angled-studio {background:linear-gradient(to bottom,transparent 46%,#281910 67%,#120b07 94%,#000),var(--vp-room-image) left top/auto min(86vw,540px) no-repeat,#281910}
-.vp-angled-studio .room {display:flex;flex-direction:column;padding:clamp(54px,14vw,100px) 16px 39px;align-items:stretch;gap:29px;perspective:620px;perspective-origin:10% 30%}
+.vp-angled-studio {
+  --mobile-room-height:clamp(280px,88vw,625px);
+  background:linear-gradient(to bottom,transparent calc(var(--mobile-room-height) - 15px),#281910 var(--mobile-room-height),#120b07 94%,#000),var(--vp-room-image) left top/auto var(--mobile-room-height) no-repeat,#281910;
+}
+/* Reuse the exact floor-to-ceiling plate, but paint the softbox and stand
+   in front of the wall rather than underneath the interactive prints. */
+.vp-angled-studio::after {
+  content:"";position:absolute;z-index:2;pointer-events:none;top:0;left:0;
+  width:calc(var(--mobile-room-height) * 1.5);height:var(--mobile-room-height);
+  background:var(--vp-room-image) left top/100% 100% no-repeat;
+  clip-path:polygon(0 0,11.72% 0,7.62% 13.95%,3.65% 21.2%,3.28% 21.2%,1.3% 8%,.65% 31%,.72% 35.2%,.36% 52.2%,1.43% 52.5%,1.43% 55.1%,.31% 55.1%,.54% 70%,1.8% 70%,2.02% 74.1%,1.23% 74.6%,1.17% 92.5%,1.98% 92.5%,5.75% 100%,4.8% 100%,1.35% 93.9%,1.2% 100%,0 100%);
+}
+.vp-angled-studio .room {display:flex;flex-direction:column;padding:calc(var(--mobile-room-height) * .195) 5% 39px 7%;align-items:stretch;gap:29px;perspective:620px;perspective-origin:10% 30%}
+.vp-angled-studio .wall::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 9% 1%,#efb06826,transparent 59%);
+  mix-blend-mode:screen;
+}
 .vp-angled-studio .wall {order:0;grid-template-columns:.98fr 1.95fr;align-self:stretch;gap:8px;aspect-ratio:1.52;transform:rotateY(7deg) rotateZ(1.6deg)}
 .vp-angled-studio .wall[data-set='1'] {aspect-ratio:1.54}
 .vp-angled-studio .wall-side {gap:5px;grid-template-rows:1fr 1fr 1.76fr}
-.vp-angled-studio .frame {padding:3px;box-shadow:inset 0 1px #d6aa7266,1px 2px 0 #110a07,2px 5px 8px #08050399}
+.vp-angled-studio .frame {padding:3px;box-shadow:inset 0 1px #e0ad7277,1px 2px 0 #110a07,2px 4px 7px #080503b0}
 .vp-angled-studio .frame .tile {inset:3px}
 .vp-angled-studio .studio-copy {order:1;transform:none;padding:0 3px}
 .vp-angled-studio h2 {font-size:clamp(33px,9vw,53px);margin-bottom:10px;max-width:18ch}
