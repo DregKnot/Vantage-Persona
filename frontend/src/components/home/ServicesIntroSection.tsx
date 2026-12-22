@@ -5,78 +5,12 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import "./ServicesIntroSections.css";
 import StylingOccasions from "./StylingOccasions";
-import Shuffle from "@/components/common/Shuffle";
+import StudioPhotoWall from "./StudioPhotoWall";
 
 const DomeGallery = dynamic(() => import("@/components/common/DomeGallery"), {
   ssr: false,
   loading: () => <div className="dome-gallery-placeholder" />
 });
-
-const UPRIGHT_LOOKS = [
-  {
-    id: "aiony-signature",
-    image: "/pictures/Cooperate/aiony-haust-IXYxqP4zejo-unsplash.webp",
-    alt: "Distinguished senior gentleman portrait in tailored charcoal attire",
-    badge: "Signature Portrait",
-  },
-  {
-    id: "soybreno-editorial",
-    image: "/pictures/Cooperate/soybreno-GxeyyeCXCV0-unsplash.webp",
-    alt: "High-fashion editorial sitting with structured silhouette",
-    badge: "Editorial Haute",
-  },
-];
-
-const STRIP_LOOKS = [
-  {
-    id: "emmanuel-studio",
-    image: "/pictures/Cooperate/emmanuel-black-HJR96zgmsw0-unsplash.webp",
-    alt: "Striking editorial studio portrait with dramatic lighting",
-    title: "Studio Sitting",
-  },
-  {
-    id: "joao-atmosphere",
-    image: "/pictures/Cooperate/joao-vitor-duarte-pbHk4grW63Q-unsplash.webp",
-    alt: "Atmospheric modern portrait capture",
-    title: "Couples & Mood",
-  },
-  {
-    id: "jonas-executive",
-    image: "/pictures/Cooperate/jonas-jaeken-7KZ98Z3e2Yc-unsplash-2.webp",
-    alt: "Refined sartorial sitting with executive poise",
-    title: "Executive Poise",
-  },
-  {
-    id: "adrien-bespoke",
-    image: "/pictures/Cooperate/adrien-king-x4ie12OLMkY-unsplash.webp",
-    alt: "Tailored bespoke character portrait",
-    title: "Character Sittings",
-  },
-  {
-    id: "krisjanis-contemporary",
-    image: "/pictures/Cooperate/krisjanis-kazaks-tfi1wYPy8bg-unsplash.webp",
-    alt: "Contemporary fashion and portrait sitting",
-    title: "Contemporary Look",
-  },
-  {
-    id: "mohamad-formal",
-    image: "/pictures/Cooperate/mohamad-khosravi-Yz2rv8CQXiQ-unsplash.webp",
-    alt: "Refined sartorial formal session",
-    title: "Formal Heritage",
-  },
-  {
-    id: "pexels-artistic",
-    image: "/pictures/Cooperate/pexels-media-3651597.webp",
-    alt: "Artistic studio sitting with tactile styling",
-    title: "Fine Art Studio",
-  },
-  {
-    id: "ben-casual-luxury",
-    image: "/pictures/Casual/ben-iwara-zTyWqWYHC-Y-unsplash.webp",
-    alt: "Casual luxury sartorial portrait capture",
-    title: "Casual Luxury",
-  },
-];
 
 const RAW_CHILDREN_IMAGES = [
   {
@@ -243,115 +177,7 @@ export default function ServicesIntroSection() {
       <div className="vp-service-sections">
           <StylingOccasions />
 
-          {/* =====================================================================
-             CARD 2: PHOTOGRAPHY
-             - Shuffle component for typography
-             - Backwards L collage with rounded edges
-             ===================================================================== */}
-          <section className="vp-service-card vp-photo-card" data-cover-pin="">
-            <div className="services-photography-block-l">
-              {/* TOP ROW: Left Copy with Shuffle / Right Upright Arm of Backwards L */}
-              <div className="photo-top-row">
-                <div className="services-photo-copy-l">
-                  <div className="services-intro-label-wrap">
-                    <span className="services-label-accent" aria-hidden="true" />
-                    <span className="services-intro-label">STUDIO &amp; LOCATION</span>
-                  </div>
-
-                  <Shuffle
-                    text="Something you’d like to capture?"
-                    tag="h3"
-                    effect="slide"
-                    shuffleDirection="right"
-                    duration={0.38}
-                    animationMode="evenodd"
-                    shuffleTimes={1}
-                    ease="power3.out"
-                    stagger={0.025}
-                    threshold={0.12}
-                    triggerOnce={true}
-                    triggerOnHover={true}
-                    color="#D6C097"
-                    accentColor="#D4AF37"
-                    className="services-photo-heading-shuffle"
-                  />
-
-                  <p className="services-photo-lead">
-                    We also offer photoshoots for individuals, couples, and
-                    families. Book a session on its own, or include styling if
-                    you’d like us to help with your look.
-                  </p>
-
-                  <div className="services-action-wrapper photo-action-wrapper">
-                    <Link
-                      href="/gallery"
-                      className="services-action-btn secondary-photo-btn"
-                      aria-label="Explore Vantage Persona Photoshoots gallery"
-                    >
-                      <span className="btn-text">Explore Photoshoots</span>
-                      <span className="btn-icon" aria-hidden="true">
-                        <svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.75"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d="M5 12h14" />
-                          <path d="m12 5 7 7-7 7" />
-                        </svg>
-                      </span>
-                    </Link>
-                  </div>
-                </div>
-
-                {/* Backwards-L Upright Arm: 2 Featured Portraits (Top-Right) */}
-                <div className="photo-l-upright-group">
-                  {UPRIGHT_LOOKS.map((item) => (
-                    <div key={item.id} className="photo-l-upright-card">
-                      <div className="photo-card-frame">
-                        <img
-                          src={item.image}
-                          alt={item.alt}
-                          className="photo-img"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </div>
-                      <div className="photo-l-badge">
-                        <span className="badge-bullet" aria-hidden="true" />
-                        {item.badge}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* BOTTOM ROW: Horizontal Base of Backwards L (8 Cards Wide) */}
-              <div
-                className="photo-l-bottom-strip"
-                aria-label="Photography Portfolio Looks"
-              >
-                {STRIP_LOOKS.map((look) => (
-                  <div key={look.id} className="photo-strip-card">
-                    <div className="photo-card-frame">
-                      <img
-                        src={look.image}
-                        alt={look.alt}
-                        className="photo-img"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                    <span className="strip-card-title">{look.title}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
+          <StudioPhotoWall />
 
           {/* =====================================================================
              CARD 3: CHILDREN'S STYLING & PHOTOGRAPHY

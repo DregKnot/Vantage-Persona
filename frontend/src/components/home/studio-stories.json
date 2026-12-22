@@ -1,0 +1,158 @@
+[
+  {
+    "name": "Solo",
+    "series": "Just for you",
+    "photos": [
+      {
+        "title": "A portrait of her own",
+        "text": "A quiet studio portrait: braided hair, simple tailoring, and a look that holds the room.",
+        "art": {
+          "file": "/studio-location/portraits.webp",
+          "width": 300,
+          "height": 300,
+          "box": "0 0 100 100"
+        }
+      },
+      {
+        "title": "Make a wish",
+        "text": "Her friends brought the cake. The best picture came just before she blew out the candles.",
+        "art": {
+          "file": "/studio-location/portraits.webp",
+          "width": 300,
+          "height": 300,
+          "box": "100 0 100 100"
+        }
+      },
+      {
+        "title": "A moment in the shade",
+        "text": "An ivory shirt, a textured courtyard, and a pause between takes.",
+        "art": {
+          "file": "/studio-location/portraits.webp",
+          "width": 300,
+          "height": 300,
+          "box": "200 0 100 100"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Couples",
+    "series": "Dami & Lola · A beach proposal",
+    "photos": [
+      {
+        "title": "Dami and Lola",
+        "text": "Before the beach, we took a studio portrait of the two of them. Lola still thought it was just a photoshoot.",
+        "art": {
+          "file": "/studio-location/original.webp",
+          "width": 1536,
+          "height": 1024,
+          "box": "113 215 319 550"
+        },
+        "tall": true
+      },
+      {
+        "title": "Along the water",
+        "text": "They left their shoes behind and took the long way down to the water. Dami was looking for the spot he’d picked.",
+        "art": {
+          "file": "/studio-location/story.webp",
+          "width": 300,
+          "height": 200,
+          "box": "0 0 100 100"
+        }
+      },
+      {
+        "title": "A laugh before the question",
+        "text": "Lola pulled him closer as the wind picked up. For a moment he forgot the line he’d rehearsed.",
+        "art": {
+          "file": "/studio-location/story.webp",
+          "width": 300,
+          "height": 200,
+          "box": "100 0 100 100"
+        }
+      },
+      {
+        "title": "He asked",
+        "text": "Just above the tide line, Dami stopped and got down on one knee. Lola didn’t see it coming.",
+        "art": {
+          "file": "/studio-location/story.webp",
+          "width": 300,
+          "height": 200,
+          "box": "200 0 100 100"
+        }
+      },
+      {
+        "title": "The smallest detail",
+        "text": "After she said yes, he held her hand steady while she looked down at the ring.",
+        "art": {
+          "file": "/studio-location/story.webp",
+          "width": 300,
+          "height": 200,
+          "box": "0 100 100 100"
+        },
+        "detail": true
+      },
+      {
+        "title": "The yes",
+        "text": "They hugged and laughed before either of them could think of what to say next.",
+        "art": {
+          "file": "/studio-location/story.webp",
+          "width": 300,
+          "height": 200,
+          "box": "100 100 100 100"
+        }
+      },
+      {
+        "title": "Still smiling",
+        "text": "Lola was still smiling when Dami leaned in. We stayed back and let them have the moment.",
+        "art": {
+          "file": "/studio-location/story.webp",
+          "width": 300,
+          "height": 200,
+          "box": "200 100 100 100"
+        }
+      },
+      {
+        "title": "A walk to remember",
+        "text": "They walked back along the shoreline as the light faded. The proposal was over; for them, the evening had just begun.",
+        "src": "/studio-location/panorama.webp",
+        "wide": true
+      }
+    ]
+  },
+  {
+    "name": "Family",
+    "series": "Everyone together",
+    "photos": [
+      {
+        "title": "In between poses",
+        "text": "We were setting up the next shot when their daughter laughed. Everyone else followed.",
+        "art": {
+          "file": "/studio-location/portraits.webp",
+          "width": 300,
+          "height": 300,
+          "box": "0 200 100 100"
+        }
+      },
+      {
+        "title": "Slow afternoon",
+        "text": "A family walk in the garden, with everyone’s attention on each other rather than on the camera.",
+        "art": {
+          "file": "/studio-location/portraits.webp",
+          "width": 300,
+          "height": 300,
+          "box": "100 200 100 100"
+        }
+      },
+      {
+        "title": "Three generations",
+        "text": "A grandmother, her daughter, and her granddaughter on the studio bench, between shared stories.",
+        "art": {
+          "file": "/studio-location/portraits.webp",
+          "width": 300,
+          "height": 300,
+          "box": "200 200 100 100"
+        }
+      }
+    ]
+  }
+]

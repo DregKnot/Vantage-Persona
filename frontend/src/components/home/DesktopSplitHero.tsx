@@ -47,6 +47,17 @@ export default function DesktopSplitHero() {
 
   return (
     <section ref={section} id="hero" className={styles.hero} aria-labelledby="split-hero-title" data-vp-split-hero data-portrait={portrait}>
+      <svg className={styles.edgeFilter} aria-hidden="true" width="0" height="0">
+        <defs>
+          <filter id="vp-dark-edge" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
+            <feMorphology in="SourceAlpha" operator="erode" radius="1.05" result="innerAlpha" />
+            <feFlood floodColor="#0d0a08" result="umber" />
+            <feComposite in="umber" in2="SourceAlpha" operator="in" result="darkEdge" />
+            <feComposite in="SourceGraphic" in2="innerAlpha" operator="in" result="interior" />
+            <feMerge><feMergeNode in="darkEdge" /><feMergeNode in="interior" /></feMerge>
+          </filter>
+        </defs>
+      </svg>
       <div className={styles.light} aria-hidden="true" />
       <div className={styles.art} aria-hidden="true">
         <Image className={styles.man} src="/desktop-hero/Gemini_Generated_Image_c98cd0fcd1f6dd2d.webp" width={1752} height={2336} alt="" unoptimized loading="eager" fetchPriority="high" />

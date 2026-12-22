@@ -75,26 +75,55 @@
   .controls { display: none; }
 }
 
+/* Only the mobile hero is layered; the approved desktop split is unchanged. */
+.edgeFilter { position: absolute; overflow: hidden; pointer-events: none; }
 @media (max-width: 1024px) {
-  .hero { padding-top: clamp(142px, 19vw, 160px); }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: clamp(607px, calc(100svh - 34px), 900px);
+  }
   .hero[data-portrait="1"] { color: var(--umber); }
-  .hero[data-portrait="1"] .cta { background: var(--vp-nav-tint-on-champagne, #463c30); }
   .light { display: none; }
   .hero[data-portrait="1"] .light { display: block; }
-  .art { position: relative; height: clamp(255px, 45svh, 550px); }
-  .art img { width: 100%; height: 100%; padding-inline: 12px; }
+  .art { overflow: hidden; }
+  .art img {
+    top: clamp(83px, 12.5svh, 115px);
+    left: 50%;
+    width: min(139%, 725px);
+    max-width: none;
+    height: auto;
+    transform: translateX(-50%);
+    display: block;
+  }
+  .art .man { filter: url(#vp-dark-edge); }
+  .art .woman { width: min(132%, 700px); left: 51%; }
   .hero[data-portrait="0"] .woman,
   .hero[data-portrait="1"] .man { visibility: hidden; }
-  .copy { margin: 9px auto 0; padding: 0 16px; }
-  .monogram { width: 49px; margin-bottom: 12px; }
+  .art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 38%, #0d0a0829 55%, #0d0a08c4 73%, #0d0a08);
+  }
+  .hero[data-portrait="1"] .art::after {
+    background: linear-gradient(to bottom, transparent 39%, #faecd740 55%, #faecd7e6 78%, #faecd7);
+  }
+  .copy { margin: 0 auto; padding: 0 12px; width: 100%; }
+  .monogram { display: none; }
+  .headline { font-size: min(11.6vw, 54px); line-height: 1.02; }
+  .headline span { transform: scale(.85, 1.35); }
+  .headline span + span { margin-top: .17em; }
+  .copy p { margin: 18px auto 12px; font-size: clamp(12px, 3.35vw, 15px); line-height: 1.4; }
+  .cta { min-height: 45px; background: #201915; }
   .controls {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    margin: 11px auto 0;
-    padding-bottom: 17px;
+    gap: 5px;
+    margin: 5px auto 9px;
   }
   .controls button {
     min-width: 44px; min-height: 44px; padding: 0 8px;
@@ -104,7 +133,7 @@
     letter-spacing: .08em; cursor: pointer;
   }
   .controls button[aria-pressed="true"] { border-bottom-color: currentColor; }
-  .play { margin-left: 6px; }
+  .play { margin-left: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .controls .play { display: none; }

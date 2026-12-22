@@ -62,10 +62,40 @@ body:has([data-vp-split-hero]) {
 
 
 @media (max-width: 1024px) {
-  body:has([data-vp-split-hero]) .vantage-nav {
-    background: var(--vp-nav-tint);
+  body:has([data-vp-split-hero]) .vantage-nav-container {
+    width: calc(100% - 26px);
+    top: 49px;
   }
-  body:has([data-vp-split-hero][data-portrait="1"]) .vantage-nav {
-    background: var(--vp-nav-tint-on-champagne);
+  body:has([data-vp-split-hero]) .vantage-nav {
+    display: grid;
+    height: 61px;
+    grid-template-columns: 48px 1fr 48px;
+    padding: 0 7px;
+    border-radius: 9px;
+    border-color: #d6b47844;
+    background: #201915ed;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+  body:has([data-vp-split-hero]) .nav-logo {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+  }
+  body:has([data-vp-split-hero]) .nav-logo a {
+    min-width: 70px;
+    min-height: 48px;
+    justify-content: center;
+  }
+  body:has([data-vp-split-hero]) .nav-logo img {
+    height: 45px;
+    width: 45px;
+  }
+  body:has([data-vp-split-hero]) .nav-hamburger {
+    grid-column: 3;
+    grid-row: 1;
+    width: 44px;
+    height: 44px;
   }
 }
